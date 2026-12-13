@@ -51,3 +51,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 .site-keybind-list{display:grid;gap:6px}.site-keybind-row{display:flex;align-items:center;gap:6px;color:#c7d6e9;font-size:11px}.site-keybind-row span{flex:1}.site-keybind-row button{padding:6px 8px;border:1px solid #405a7b;border-radius:7px;background:#172943;color:#eef5ff;font:10px ui-monospace,monospace}
 .dexx-floating-button,.hud-info{touch-action:none;user-select:none;-webkit-user-select:none}.dexx-floating-button{cursor:grab}.dexx-floating-button:active,.hud-info:active{cursor:grabbing}
 .dexx-window-hud .hud-info{pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+
+
+/* DexX native-app pop-out chrome and Window Controls Overlay support. */
+.dexx-popout-titlebar{position:fixed;z-index:2147483000;inset:0 0 auto;height:48px;display:flex;align-items:center;gap:16px;padding:0 16px;background:rgba(8,11,18,.96);border-bottom:1px solid #26364b;color:#e7edf7;font:600 12px system-ui,sans-serif;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);-webkit-app-region:drag;app-region:drag}
+.dexx-popout-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.04em}
+.dexx-popout-brand b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#28c6d8,#3976d8);color:#06111c;font-size:14px}
+.dexx-popout-brand small{color:#7f91aa;font-size:9px;letter-spacing:.14em}
+.dexx-popout-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aebed1;font-weight:500}
+.dexx-popout-titlebar button,.dexx-popout-titlebar a{-webkit-app-region:no-drag;app-region:no-drag}
+#n3xn-cloak-layer{top:48px;height:calc(100% - 48px)}
+@media(display-mode:window-controls-overlay){
+ .dexx-popout-titlebar{height:env(titlebar-area-height,48px);padding-left:calc(env(titlebar-area-x,0px) + 14px);padding-right:max(14px,calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 14px))}
+}
+@media(max-width:600px){.dexx-popout-titlebar{height:44px;padding:0 11px}.dexx-popout-brand small{display:none}#n3xn-cloak-layer{top:44px;height:calc(100% - 44px)}}
