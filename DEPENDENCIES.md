@@ -27,6 +27,10 @@ This inventory distinguishes code shipped with DexX from services that must rema
 | Destination websites | Pages the user chooses to visit | Naturally remote; their own scripts, fonts, images and APIs are loaded as part of those sites. |
 | User-selected proxy endpoints | Optional CORS/native/other transports planned for future work | Manual opt-in only, with a privacy warning. Never automatic fallback. |
 
+## Deployment boundary
+
+Cloudflare Pages serves static assets and the service worker over HTTPS. The repository's `_headers` file configures COOP and COEP for cross-origin isolation. The client uses a persistent WSS connection to a configured WISP relay through Bare-Mux/libcurl. Pages itself does not run that relay and cannot open arbitrary outbound TCP sockets as a static-site host; the relay must be separately operated and reachable. If a relay is unavailable, the browser cannot proxy arbitrary destination traffic merely by virtue of being deployed on Pages.
+
 ## External code policy
 
 The DexX browser shell does not load Font Awesome, Eruda, Bare-Mux, Scramjet, or the WISP transport library from a CDN. Those assets are served from this repository. Third-party content loaded by websites the user visits is not an app dependency.
