@@ -10,6 +10,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="DexX">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    // Service workers and WSS require a secure context. Keep localhost usable for development.
+    if (location.protocol === "http:" && !/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/i.test(location.hostname)) {
+      location.replace("https:" + location.href.slice(location.protocol.length));
+    }
+  </script>
   <script src="/dexx/register-sw.js" defer></script>
   <script src="/dexx/pwa.js" defer></script>
   <base href="/">
