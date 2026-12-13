@@ -7,7 +7,7 @@ This document defines the transport roadmap for this static Scramjet fork. It de
 - Wisp remains the primary full-network transport. Keep the 16 configured Wisp relays, with the first supplied relay as the preferred default and the remainder as failover candidates.
 - CORS proxy support is both manually selectable and eligible for automatic fallback, but only for HTTP(S) requests that the adapter can safely represent. A CORS proxy is not a Wisp replacement and cannot provide arbitrary TCP/UDP sockets.
 - Provider discovery combines a bundled, reviewed catalog with optional runtime refresh from a configurable catalog URL. Runtime discoveries are untrusted until normalized, policy-checked, and successfully probed.
-- WebTransport and WebRTC are experimental adapters behind explicit feature flags. Neither is part of the default connection path until a compatible server/protocol adapter exists and browser integration tests pass.
+- WebTransport and WebRTC are experimental adapters behind explicit feature flags. Neither is part of the default connection path until a compatible server/protocol adapter exists and browser integration tests pass. WebTransport requires a secure context and a compatible HTTP/3 server that accepts the WebTransport extended CONNECT handshake; its streams/datagrams are not automatically wire-compatible with Wisp. WebRTC requires signaling plus ICE connectivity (often including STUN/TURN infrastructure) and a protocol adapter on the remote side.
 - Native browser fetch is a direct-request adapter for destinations whose CORS policy permits access. It does not bypass browser CORS and is not a general-purpose proxy.
 
 ## Transport capabilities
