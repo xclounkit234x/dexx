@@ -932,7 +932,6 @@
         const originalText = transportSaveBtn.textContent
         transportSaveBtn.textContent = 'Saving…'
         try {
-          const wispUrl = wispInput.value || getSavedWisp()
           await Promise.race([
             relayManager.switchTransport(method, currentConn, transportPath),
             new Promise((_, rej) => setTimeout(() => rej(new Error('Timed out after 10s — transport module may have failed to load or initialize (check the file is valid JS, not an HTML page)')), 10000))
