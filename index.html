@@ -1312,6 +1312,7 @@
           })
         }
         window.addEventListener('online', () => relayManager.recover(currentConn, transportPath))
+        relayManager.startMonitoring(currentConn, transportPath)
         window.addEventListener('offline', () => { if (relayStatus) relayStatus.textContent = 'Offline — relay recovery paused' })
 
         history.replaceState({ home: true }, '')
