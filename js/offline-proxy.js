@@ -151,7 +151,7 @@ function dexxCodecEncode(value, forcedMode) {
 }
 // Pop-out shell query values always use Scramjet's shuffle codec. This is
 // deliberately independent of the active proxy-route codec configured in Dexx.
-export function encodePopoutTarget(value) { return dexxCodecEncode(value, "shuffle"); }
+export function encodePopoutTarget(value, mode = "shuffle") { return dexxCodecEncode(value, mode); }
 export function decodePopoutTarget(value) { return dexxCodecDecode(value); }
 
 function dexxCodecDecode(value) {
