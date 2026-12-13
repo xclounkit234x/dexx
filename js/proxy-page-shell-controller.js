@@ -35,7 +35,7 @@
         if (found) {
           window.__n3xnProxyControllerRetrying = false;
           const script = document.createElement("script");
-          script.src = new URL("/js/proxy-page-shell-controller.js?v=dexx-popout-controls-24", location.origin).href;
+          script.src = new URL("/js/proxy-page-shell-controller.js?v=dexx-popout-controls-25", location.origin).href;
           script.dataset.n3xnProxyControllerRetry = "1";
           (document.head || document.documentElement).appendChild(script);
         } else if (++attempts < 60) {
