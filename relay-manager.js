@@ -181,9 +181,11 @@ export class RelayManager {
       this.monitorBusy = true;
       try {
         if (this.active) {
+          // This is a reachability check only, not proof of a successful Wisp
+          // handshake or proxied request. Do not count periodic opens as user
+          // traffic successes (that would bias relay ranking).
           const result = await this.probe(this.active, 3500);
-          if (result.ok) this.record(this.active, true, result.latency);
-          else {
+          if (!result.ok) {
             this.record(this.active, false);
             await this.connect(conn, transportPath, this.transport);
           }
