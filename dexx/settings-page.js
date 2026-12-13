@@ -312,7 +312,7 @@ async function initTargetPolicies() {
       const saved = await readSettingsValue("policies",{});
       const value = {...saved,innerSandboxEnabled:$("inner-frame-sandbox-enabled").checked,innerSandbox:$("inner-frame-sandbox").value.trim(),
         innerAllow:$("inner-frame-allow").value.trim(),innerAllowFullscreen:$("inner-frame-fullscreen").checked,
-        disableJsPatterns:$("disable-js-patterns").value,customHeaders:$("proxy-custom-headers").value,vfsRouteRules:$("vfs-route-rules").value};
+        disableJsPatterns:$("disable-js-patterns").value,customHeaders:$("proxy-custom-headers").value,vfsRouteRules:""};
       await writeSettingsValue("policies",value);
       navigator.serviceWorker?.controller?.postMessage({type:"N3XN_DEXX_POLICY_UPDATED"});
       setStatus("target-policy-status","Saved. Matching documents will have page scripts removed; matching proxied requests will receive these headers.");
