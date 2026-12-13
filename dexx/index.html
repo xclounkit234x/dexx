@@ -19,7 +19,7 @@
   <script src="/dexx/register-sw.js" defer></script>
   <script src="/dexx/pwa.js" defer></script>
   <base href="/">
-  <link rel="stylesheet" href="/dexx/app.css?v=dexx-browser-36">
+  <link rel="stylesheet" href="/dexx/app.css?v=dexx-browser-37">
   <link rel="stylesheet" href="/dexx/browser-native.css?v=yuki-native-3">
   <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" referrerpolicy="no-referrer">
   <script src="../js/penguin-eruda.js" data-n3xn-runtime-devtools="1" data-n3xn-asset-base="/"></script>
@@ -278,7 +278,7 @@
     // Dexx's own browser shell is a normal same-origin application.
     // Scramjet is initialized by api.js and used only by tab frames created in app.js.
     import "/dexx/api.js";
-    import("/dexx/app.js?v=dexx-browser-55").catch(error => {
+    import("/dexx/app.js?v=dexx-browser-56").catch(error => {
       console.error("[Dexx Proxy] Browser UI startup failed:", error);
       const status = document.getElementById("status-text");
       if (status) status.textContent = "Browser UI failed: " + (error.message || error);
