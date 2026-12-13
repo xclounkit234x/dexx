@@ -1,2 +1,2 @@
-WISP server URL, the default configured is the aura.pro url in this box, you can change the default server all users of your fork default to.
-WISP URL: wss://anura.pro/wisp/
+WISP server URL, used as the primary relay. The smart relay manager also includes the 15 optional fallback relays configured in relay-manager.js.
+WISP URL: wss://hurt-agata-liventcord-api-7072e9a6.koyeb.app/
