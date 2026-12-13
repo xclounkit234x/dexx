@@ -333,6 +333,8 @@ async function newTab(url = "dexx://newtab", options = {}) {
   try { framePolicy = JSON.parse(localStorage.getItem("dexx.framePolicy") || "{}") || {}; } catch (_) {}
   const frameOptions = {
     title: "DexX browser tab",
+    name: "dexx-tab-" + id,
+    id: "dexx-frame-" + id,
     allow: String(framePolicy.allow || "fullscreen; autoplay; clipboard-read; clipboard-write; gamepad"),
     allowFullscreen: framePolicy.allowFullscreen !== false,
     // Mark this as a first-party Dexx tab so the injected proxy cloak can
