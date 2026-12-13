@@ -154,3 +154,14 @@ dialog[open]::backdrop,.settings-dialog[open]::backdrop{z-index:2147482999;}
 .browser-native-root .browser-viewport-layer>.browser-frame:not([hidden]){display:block!important}
 .browser-native-root .nav-action-btn.dexx-cloaked-action{color:#d8c2ff}
 .browser-native-root .nav-action-btn.dexx-cloaked-action:hover{color:#fff;background:rgba(157,119,255,.18)}
+
+
+/* Unified DexX shell settings and dialogs. */
+.settings-dialog,.dexx-yuki-panel{background:rgba(12,18,29,.98);border-color:#2b405b;color:#e7edf7;box-shadow:0 28px 90px #000b}
+.settings-dialog .dialog-head{background:rgba(12,18,29,.97);border-color:#293b52}
+.settings-dialog .settings-card{background:linear-gradient(145deg,rgba(20,31,47,.98),rgba(12,19,30,.98));border-color:#2b405b;border-radius:12px}
+.settings-dialog .settings-card input:not([type=checkbox]),.settings-dialog .settings-card select,.settings-dialog .settings-card textarea,.settings-dialog .settings-panel input:not([type=checkbox]),.settings-dialog .settings-panel select{background:#0b1421;border-color:#344a66;color:#edf5ff;border-radius:9px}
+.settings-dialog .settings-actions button,.site-settings-menu button,.site-settings-menu select{border-color:#344a66;background:#17263a;color:#e7edf7;border-radius:9px}
+.settings-dialog .settings-actions button.primary,.site-settings-menu button.primary{background:linear-gradient(135deg,#176d86,#285ca3);border-color:#3486a8;color:#fff}
+.settings-dialog button:hover,.site-settings-menu button:hover{filter:brightness(1.14)}
+.settings-dialog :focus-visible,.site-settings-menu :focus-visible{outline:2px solid #36c5d7;outline-offset:2px}
