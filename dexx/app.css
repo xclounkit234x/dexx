@@ -176,3 +176,5 @@ dialog[open]::backdrop,.settings-dialog[open]::backdrop{z-index:2147482999;}
 .quick-pin-edit{min-width:38px;padding:0 11px;font-size:18px}
 .quick-pin-add{min-height:58px;padding:12px 16px;font-size:13px;font-weight:650}
 @media(max-width:520px){.quick-pins{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-pin-open{padding:10px;gap:8px}.quick-pin-open img{width:26px;height:26px}}
+
+.dexx-floating-button{font:800 14px ui-monospace,monospace!important;letter-spacing:-.08em;border-color:rgba(39,216,232,.55)!important;background:linear-gradient(145deg,#112b40,#0b1725)!important;color:#75eaf4!important}
