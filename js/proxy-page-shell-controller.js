@@ -194,7 +194,7 @@
         try { realIcon = new URL("/favicon.ico", currentTargetUrl).href; } catch (_) {}
         icon.onerror = () => {
           if (readIdentityOverrides().favicon || !currentTargetUrl) return;
-          try { const host = new URL(currentTargetUrl).hostname; icon.href = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; } catch (_) {}
+          try { const host = new URL(currentTargetUrl).hostname; icon.href = "/dexx/icons/dexx-icon.svg?site=" + encodeURIComponent(host) + "&sz=64"; } catch (_) {}
         };
       }
       applyIdentity(title, realIcon || icon.href);
