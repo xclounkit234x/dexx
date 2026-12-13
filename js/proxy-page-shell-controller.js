@@ -35,7 +35,7 @@
         if (found) {
           window.__n3xnProxyControllerRetrying = false;
           const script = document.createElement("script");
-          script.src = new URL("/js/proxy-page-shell-controller.js?v=dexx-popout-controls-25", location.origin).href;
+          script.src = new URL("/js/proxy-page-shell-controller.js?v=dexx-popout-controls-28", location.origin).href;
           script.dataset.n3xnProxyControllerRetry = "1";
           (document.head || document.documentElement).appendChild(script);
         } else if (++attempts < 60) {
@@ -114,7 +114,11 @@
       windowControls?.refresh();
     }
   };
-  import("/dexx/window-controls.js?v=dexx-window-controls-15").then(({ initWindowControls }) => {
+  import("/dexx/window-controls.js?v=dexx-window-controls-17").then(({ initWindowControls }) => {
+    if (window.__N3XN_DEXX_WINDOW_CONTROLS && window.__N3XN_DEXX_SHELL_TAB) {
+      windowControls = window.__N3XN_DEXX_WINDOW_CONTROLS;
+      shellTab = window.__N3XN_DEXX_SHELL_TAB;
+    } else {
     shellTab = {
       url: document.documentElement.dataset.n3xnTargetUrl || currentTargetUrl || location.href,
       realUrl: document.documentElement.dataset.n3xnTargetUrl || currentTargetUrl || location.href,
@@ -126,6 +130,9 @@
     };
     windowControls = initWindowControls({ getActiveTab: () => shellTab, onChange: () => applyIdentity(page.contentDocument?.title || shellTab?.title, icon.href), actions: { toggleSettings: () => (settingsButton && !settingsButton.hidden ? settingsButton : document.getElementById("site-settings-toggle"))?.click(), toggleF5: () => windowControls?.setSetting("extraInfo", !windowControls.getSettings(shellTab).extraInfo, "window"), reload: () => { try { page.contentWindow.location.reload(); } catch (_) {} } } });
     window.__N3XN_DEXX_CONTROLS_READY = true;
+    window.__N3XN_DEXX_WINDOW_CONTROLS = windowControls;
+    window.__N3XN_DEXX_SHELL_TAB = shellTab;
+    }
     shellTab.windowSettings = windowControls.forUrl(shellTab.url);
     windowControls.apply(shellTab);
     settingsButton?.setAttribute("aria-label", "Open Site Settings");
