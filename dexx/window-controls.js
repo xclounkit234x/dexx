@@ -246,7 +246,7 @@ function renderControls() {
   renderFloatingButton(tab);renderHud(tab);
 }
 function buildControls() {
-  const host=$("site-settings-menu");if(!host||host.dataset.ready==="1")return;host.dataset.ready="1";
+  const host=$("site-settings-menu");if(!host||host.dataset.ready==="1")return;
   const header=host.querySelector(".site-settings-head");
   if(header){const tabs=el("div",{className:"site-settings-scope"});for(const [scope,label] of [["global","Global settings"],["window","This Window"]]){const button=el("button",{type:"button","data-scope":scope},label);button.addEventListener("click",()=>{settingsScope=scope;renderControls();});tabs.append(button);}header.after(tabs);const badge=header.querySelector("span");if(badge)badge.dataset.scopeLabel="";}
   const addSelect=(key,label,options)=>{const select=el("select",{"data-setting":key});for(const [value,name] of options)select.append(el("option",{value},name));addField(host,label,select);};
@@ -276,6 +276,7 @@ function buildControls() {
     if(keybindCapture){event.preventDefault();event.stopImmediatePropagation();if(event.key==="Escape"){keybindCapture=null;renderKeybinds();return;}if(["Shift","Control","Alt","Meta"].includes(event.key))return;const next=getKeybinds();next[keybindCapture]={code:event.code,ctrl:event.ctrlKey,alt:event.altKey,shift:event.shiftKey,meta:event.metaKey};writeJson(KEYBINDS_KEY,next);keybindCapture=null;renderKeybinds();return;}
     if(isTypingTarget(event.target)||event.repeat)return;const saved=getKeybinds();for(const [action,binding] of Object.entries(saved)){if(binding&&binding.code===event.code&&!!binding.ctrl===event.ctrlKey&&!!binding.alt===event.altKey&&!!binding.shift===event.shiftKey&&!!binding.meta===event.metaKey){event.preventDefault();actionHandlers[action]?.();break;}}
   },true);
+  host.dataset.ready="1";
 }
 export function initWindowControls(options={}) {
   getActiveTab=options.getActiveTab||getActiveTab;onChange=options.onChange||onChange;actionHandlers=options.actions||actionHandlers;
