@@ -304,7 +304,6 @@ async function initTargetPolicies() {
     $("inner-frame-fullscreen").checked = saved.innerAllowFullscreen !== false;
     $("disable-js-patterns").value = String(saved.disableJsPatterns || "");
     $("proxy-custom-headers").value = String(saved.customHeaders || "");
-    $("vfs-route-rules").value = String(saved.vfsRouteRules || "");
     setStatus("target-policy-status","Loaded target policies.");
   } catch(error) { setStatus("target-policy-status","Could not load target policies: "+(error.message||error)); }
   $("target-policy-save").addEventListener("click",async()=>{
