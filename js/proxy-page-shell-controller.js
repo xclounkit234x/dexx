@@ -133,6 +133,9 @@
     window.__N3XN_DEXX_WINDOW_CONTROLS = windowControls;
     window.__N3XN_DEXX_SHELL_TAB = shellTab;
     }
+    // Once the proxied page is available, apply per-window policies to that
+    // frame rather than only to the outer pop-out iframe.
+    if (shellTab?.frame) shellTab.frame.frame = page;
     shellTab.windowSettings = windowControls.forUrl(shellTab.url);
     windowControls.apply(shellTab);
     settingsButton?.setAttribute("aria-label", "Open Site Settings");
