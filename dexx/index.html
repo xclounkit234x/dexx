@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" referrerpolicy="no-referrer">
   <script src="../js/penguin-eruda.js" data-n3xn-runtime-devtools="1" data-n3xn-asset-base="/"></script>
   <script src="../js/eruda-controls.js" data-n3xn-eruda-controls="1"></script>
-  <!-- Cloak the Dexx app shell itself. The nested /dexx/ document is deliberately not force-cloaked. -->
-  <script src="/js/proxy-page-shell.js?v=dexx-proxy-shell-4" data-n3xn-proxy-cloak="1" data-n3xn-proxy-url="/dexx/" data-n3xn-target-url="/dexx/"></script>
+  <!-- The app-mode cloak activates only when the browser reports an installed PWA window. -->
+  <script type="module" src="/dexx/cloak-shell.js?v=dexx-app-cloak-1"></script>
 </head>
 <body>
   <header class="topbar">
