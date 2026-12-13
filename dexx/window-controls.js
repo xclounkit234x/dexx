@@ -96,6 +96,30 @@ function addField(host, labelText, control) {
   const label = el("label", { className:"site-field" });
   label.append(el("span", {}, labelText), control); host.append(label); return control;
 }
+function positionSettingsMenu() {
+  const menu=$("site-settings-menu"),button=$("dexx-floating-button");
+  if(!menu||menu.hidden||!button||button.hidden)return;
+  const margin=12,gap=10,rect=button.getBoundingClientRect();
+  menu.style.position="fixed";
+  menu.style.right="auto";
+  menu.style.bottom="auto";
+  menu.style.transform="none";
+  menu.style.left="0px";
+  menu.style.top="0px";
+  const panel=menu.getBoundingClientRect();
+  const width=Math.min(panel.width,Math.max(0,innerWidth-margin*2));
+  const height=Math.min(panel.height,Math.max(0,innerHeight-margin*2));
+  const left=Math.max(margin,Math.min(innerWidth-width-margin,rect.right-width));
+  const above=rect.top-margin-gap;
+  const below=innerHeight-rect.bottom-margin-gap;
+  const placeAbove=above>=height||above>=below;
+  const top=placeAbove
+    ? Math.max(margin,rect.top-gap-height)
+    : Math.min(innerHeight-margin-height,rect.bottom+gap);
+  menu.style.left=Math.round(left)+"px";
+  menu.style.top=Math.round(top)+"px";
+  menu.style.maxHeight=Math.max(80,Math.floor(innerHeight-margin*2))+"px";
+}
 function renderFloatingButton(tab) {
   const button=$("dexx-floating-button"); if(!button)return;
   // Use a visible native glyph instead of the old bare "D" placeholder.
@@ -260,13 +284,19 @@ export function initWindowControls(options={}) {
   const globalSave=$("global-window-defaults-save");
   if(globalSave){const lang=$("global-page-language"),region=$("global-page-region"),english=$("global-english-first");if(lang)lang.value=DEFAULTS.language;if(region)region.value=DEFAULTS.region;if(english)english.checked=DEFAULTS.englishFirst!==false;globalSave.addEventListener("click",()=>{DEFAULTS.language=lang?.value||"en-US";DEFAULTS.region=region?.value||"US";DEFAULTS.englishFirst=!!english?.checked;saveGlobalDefaults();const tab=getActiveTab();if(tab)applyToTab(tab);globalSave.textContent="Saved";setTimeout(()=>globalSave.textContent="Save language defaults",1400);});}
   const toggle=$("site-settings-toggle"),menu=$("site-settings-menu"),floating=$("dexx-floating-button");
-  const showMenu=()=>{menu.hidden=!menu.hidden;toggle?.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)renderControls();};
+  const showMenu=()=>{
+    if(!menu)return;
+    menu.hidden=!menu.hidden;
+    menu.classList.toggle("floating-open",!menu.hidden);
+    toggle?.setAttribute("aria-expanded",String(!menu.hidden));
+    if(!menu.hidden){renderControls();requestAnimationFrame(positionSettingsMenu);}
+  };
   toggle?.addEventListener("click",showMenu);
-  if(floating)installDrag(floating,D_POSITION_KEY,()=>{if(menu){menu.hidden=!menu.hidden;menu.classList.toggle("floating-open",!menu.hidden);toggle?.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden)renderControls();}});
+  if(floating)installDrag(floating,D_POSITION_KEY,showMenu);
   const fallback=$("site-settings-toggle");if(fallback&&getActiveTab()?.shellManaged)installDrag(fallback,D_POSITION_KEY);
   document.addEventListener("pointerdown",event=>{if(menu&&!menu.hidden&&!menu.contains(event.target)&&event.target!==toggle&&event.target!==floating){menu.hidden=true;menu.classList.remove("floating-open");toggle?.setAttribute("aria-expanded","false");}});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menu){menu.hidden=true;menu.classList.remove("floating-open");toggle?.setAttribute("aria-expanded","false");}});
-  window.addEventListener("resize",()=>{applyStoredPosition(floating,D_POSITION_KEY);applyStoredPosition($("dexx-window-hud")?.querySelector(".hud-info"),F5_POSITION_KEY);});
+  window.addEventListener("resize",()=>{applyStoredPosition(floating,D_POSITION_KEY);applyStoredPosition($("dexx-window-hud")?.querySelector(".hud-info"),F5_POSITION_KEY);positionSettingsMenu();});
   requestAnimationFrame(updateFps);
   return {apply:applyToTab,refresh:renderControls,defaults:DEFAULTS,forUrl:settingsForUrl,getSettings:readSettings,setSetting:(key,value,scope="window")=>{if(scope==="global"){DEFAULTS[key]=value;saveGlobalDefaults();}else{const tab=getActiveTab();if(!tab)return;const prefs=readSettings(tab);prefs[key]=value;saveSettings(tab,prefs);applyToTab(tab);}renderControls();}};
 }
