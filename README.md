@@ -13,6 +13,19 @@ Serve the repository root over HTTPS (Cloudflare Pages works well). The service 
 
 The app registers its service worker automatically. On supported browsers, use the **Install** control or the browser's install menu to add DexX to the device. On iOS, use Safari's Share menu → Add to Home Screen.
 
+## Hosting and transport requirements
+
+DexX is a static client application. Cloudflare Pages serves the app shell and assets; it is not the proxy's TCP egress server.
+
+| Requirement | DexX / Pages implementation | Status and boundary |
+|---|---|---|
+| HTTPS | Cloudflare Pages HTTPS plus an early HTTP-to-HTTPS redirect in the app entry point. Service workers are registered only after reaching HTTPS (localhost remains valid for development). | App-side redirect is included. The Pages domain must have a valid certificate; enable **Always Use HTTPS** in Cloudflare for the custom domain too. |
+| Persistent WebSockets | The browser connects to a WISP relay using WSS through the locally bundled Bare-Mux/libcurl transport. The connection is held by the browser transport, not by Pages. | Client transport and relay selection are included. A reachable WISP relay is still required; Pages cannot host the WISP socket endpoint. |
+| COOP + COEP | Pages `_headers` sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` for the app and proxy routes. | Configured for cross-origin isolation / SharedArrayBuffer. Some remote resources that do not provide compatible CORS/CORP headers may be blocked; proxied traffic should flow through DexX's same-origin Scramjet routes. |
+| Outbound TCP to arbitrary hosts | Performed by the external WISP relay, which is the network-side proxy endpoint. | Cannot be provided by a static Pages deployment. To self-host it, deploy a separate WISP/Bare-compatible relay on infrastructure that supports outbound TCP. |
+
+The app cannot emulate arbitrary TCP sockets in browser JavaScript or make static Pages open server-side sockets. The WISP relay is the required network-side component; Bare transport can be used only where its own endpoint/service is available. A browser-to-relay WebSocket is not the same thing as Pages opening TCP sockets to destination sites.
+
 ## Features
 
 - Multi-tab browser UI, bookmarks, history, quick pins and settings.
