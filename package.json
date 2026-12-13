@@ -1,9 +1,19 @@
 {
   "name": "scramjet-static",
   "version": "2.0.0",
-  "private": true,
-  "description": "Static Scramjet browser with smart Wisp relay failover",
-  "type": "module",
-  "license": "AGPL-3.0-only",
-  "scripts": {}
+  "description": "Static Scramjet browser with smart multi-transport failover",
+  "main": "index.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xclounkit234x/scramjet-static.git"
+  },
+  "keywords": [
+    "scramjet",
+    "proxy",
+    "static",
+    "wisp",
+    "browser"
+  ],
+  "author": "xclounkit234x",
+  "license": "AGPL-3.0-only"
 }
