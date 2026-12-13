@@ -35,17 +35,7 @@ function loadClassicBundle() {
 }
 
 
-const ERUDA_PLUGIN_DEFS = [
-  ["eruda-code@2.2.0", "erudaCode"],
-  ["eruda-monitor@1.1.2", "erudaMonitor"],
-  ["eruda-features@2.1.0", "erudaFeatures"],
-  ["eruda-timing@2.0.1", "erudaTiming"],
-  ["eruda-benchmark@2.0.1", "erudaBenchmark"],
-  ["eruda-geolocation@2.1.0", "erudaGeolocation"],
-  ["eruda-orientation@2.1.1", "erudaOrientation"],
-  ["eruda-touches@2.1.0", "erudaTouches"],
-  ["eruda-vue@1.1.1", "erudaVue"]
-];
+const ERUDA_PLUGIN_DEFS = []; // Optional remote plugins disabled in the standalone build.
 let erudaPluginsPromise = null;
 
 function loadErudaPlugins() {
