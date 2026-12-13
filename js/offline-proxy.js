@@ -687,6 +687,8 @@ export async function createFrame(container, url = "", options = {}) {
   const iframe = getFrameElement(frame);
   if (!iframe) throw new Error("Dexx Proxy could not create an iframe");
   iframe.title = options.title || "n3xn proxied application";
+  if (options.name) iframe.name = String(options.name);
+  if (options.id) iframe.id = String(options.id);
   iframe.referrerPolicy = "no-referrer";
   iframe.style.width = "100%";
   iframe.style.height = "100%";
