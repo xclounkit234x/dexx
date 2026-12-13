@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-n3xn-proxy-shell="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/">
+<title>Dexx Cloaked</title>
+<link id="n3xn-proxy-icon" rel="icon" href="/dexx/icons/dexx-icon.svg">
+<link rel="stylesheet" href="/dexx/popout.css?v=dexx-popout-9">
+<script src="/dexx/register-sw.js" defer></script>
+</head>
+<body>
+<button id="site-settings-toggle" type="button" aria-label="Open Site Settings" title="Global / This Window settings" aria-haspopup="true" aria-expanded="false" aria-controls="site-settings-menu" hidden>D</button>
+<button id="dexx-floating-button" class="dexx-floating-button dock-bottom-right" type="button" aria-label="Open Site Settings" title="Site Settings · This page only">D</button>
+<section id="site-settings-menu" class="site-settings-menu" aria-label="Settings for this page" hidden><div class="site-settings-head"><strong id="site-settings-title">Site Settings</strong><span>THIS WINDOW ONLY</span></div></section>
+<div id="dexx-window-hud" class="dexx-window-hud" hidden></div>
+<iframe id="n3xn-cloak-layer" title="Dexx cloaked content layer" src="about:blank" referrerpolicy="no-referrer" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen; microphone; camera; display-capture" allowfullscreen></iframe>
+<script>
+(async function () {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const config = window.__N3XN_CLOAK_CONFIG && typeof window.__N3XN_CLOAK_CONFIG === "object" ? window.__N3XN_CLOAK_CONFIG : {};
+  const encoded = params.get("url") || String(config.url || "");
+  const pinId = params.get("pinId") || String(config.pinId || "");
+  const layer = document.getElementById("n3xn-cloak-layer");
+  const icon = document.getElementById("n3xn-proxy-icon");
+  const pin = (() => {
+    try { return (JSON.parse(localStorage.getItem("n3xn_dexx_quick_pins_v1") || "[]") || []).find(item => item && item.id === pinId) || null; }
+    catch (_) { return null; }
+  })();
+  const sandbox = "allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols";
+  const allow = "accelerometer *; autoplay *; camera *; clipboard-read *; clipboard-write *; display-capture *; encrypted-media *; fullscreen *; gamepad *; geolocation *; gyroscope *; magnetometer *; microphone *; midi *; payment *; picture-in-picture *; publickey-credentials-get *; screen-wake-lock *; serial *; usb *; web-share *; xr-spatial-tracking *";
+  function setIdentity(title, favicon) {
+    document.title = String(pin?.title || title || "Dexx Cloaked").slice(0, 180);
+    if (pin?.favicon && (/^https?:/i.test(pin.favicon) || pin.favicon.startsWith("data:image/"))) icon.href = pin.favicon;
+    else if (favicon && (/^https?:/i.test(favicon) || favicon.startsWith("data:image/"))) icon.href = favicon;
+  }
+  try {
+    if (!encoded) throw new Error("No encoded destination was supplied.");
+    const { decodePopoutTarget } = await import("/js/offline-proxy.js?v=popout-shuffle-1");
+    const target = new URL(await decodePopoutTarget(encoded));
+    if (!["http:", "https:", "data:"].includes(target.protocol)) throw new Error("Unsupported destination scheme: " + target.protocol);
+    document.documentElement.dataset.n3xnTargetUrl = target.href;
+    document.documentElement.dataset.n3xnPinId = pinId;
+    setIdentity(pin?.title || (target.hostname ? "Dexx · " + target.hostname : "Dexx Cloaked"), pin?.favicon);
+
+    layer.setAttribute("sandbox", sandbox);
+    layer.setAttribute("allow", allow);
+    layer.setAttribute("allowfullscreen", "");
+    layer.setAttribute("data-n3xn-proxy-top-level", "1");
+
+    if (target.protocol === "data:") {
+      const comma = target.href.indexOf(",");
+      const metadata = comma >= 0 ? target.href.slice(5, comma) : "";
+      const raw = comma >= 0 && /^text\/html/i.test(metadata) ? target.href.slice(comma + 1) : "";
+      if (raw) {
+        let html = raw;
+        try { html = /;base64/i.test(metadata) ? new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g, "+").replace(/_/g, "/")), ch => ch.charCodeAt(0))) : decodeURIComponent(raw); } catch (_) {}
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+        setIdentity(parsed.title || "Dexx · Data URL", parsed.querySelector('link[rel~="icon"]')?.getAttribute("href") || "");
+        layer.removeAttribute("data-n3xn-proxy-top-level");
+        layer.setAttribute("sandbox", "allow-scripts");
+        layer.srcdoc = html;
+      } else {
+        layer.removeAttribute("data-n3xn-proxy-top-level");
+        layer.setAttribute("sandbox", "");
+        layer.src = target.href;
+      }
+    } else {
+      const proxiedUrl = new URL("/dexx/" + encodeURIComponent(target.href) + "?n3xnCloaked=1", location.origin).href;
+      layer.src = proxiedUrl;
+    }
+    console.info("[Dexx Cloaked] Standalone pop-out shell active.", { target: target.href, host: location.href });
+  } catch (error) {
+    document.title = "Dexx Cloaked · Invalid URL";
+    document.documentElement.dataset.n3xnTargetUrl = "";
+    layer.remove();
+    const message = document.createElement("p");
+    message.textContent = "This Cloaked window needs a valid encoded URL. Return to Dexx and try again. " + (error.message || error);
+    Object.assign(message.style, { position:"fixed", inset:"50% 20px auto", transform:"translateY(-50%)", color:"#fff", textAlign:"center", font:"14px system-ui", padding:"20px" });
+    document.body.append(message);
+    console.warn("[Dexx Cloaked] Invalid destination:", error);
+  }
+  // The controls module owns the D button after initialization. This temporary
+  // fallback keeps settings reachable for non-proxied data: documents.
+  document.getElementById("dexx-floating-button")?.addEventListener("click", () => {
+    if (window.__N3XN_DEXX_CONTROLS_READY) return;
+    const menu = document.getElementById("site-settings-menu");
+    if (menu) { menu.hidden = !menu.hidden; menu.classList.toggle("floating-open", !menu.hidden); }
+  });
+})();
+</script>
+<script src="/js/proxy-page-shell-controller.js?v=dexx-popout-controls-24" data-n3xn-proxy-shell-controller="1"></script>
+</body>
+</html>

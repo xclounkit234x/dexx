@@ -1,16 +1,11 @@
 {
-  "name": "scramjet-static",
-  "version": "2.0.0",
-  "description": "learn, grow, math reading study K-12",
-  "main": "index.html",
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/hahahah67-pixel/scramjet-static.git"
-  },
-  "keywords": math, reading, .edu, learn, school, work, study, lessons, grades,
-  "author": hahahah67-pixel,
-  "license": "APGL 3.0"
+  "name": "dexx-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone DexX Browser PWA with locally vendored runtime assets",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "check": "node --check dexx/app.js && node --check js/offline-proxy.js && node --check sw.js"
+  }
 }
