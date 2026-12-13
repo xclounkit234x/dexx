@@ -251,7 +251,7 @@ function renderQuickPins() {
 function openPinEditor(pin=null) {
   editingPinId=pin?.id||null;const dialog=$("pin-editor-dialog");if(!dialog)return;
   $("pin-title").value=pin?.title||"";$("pin-url").value=pin?.url||"";$("pin-description").value=pin?.description||"";
-  $("pin-favicon").value=pin?.favicon||"";$("pin-userscript-enabled").checked=!!pin?.userScriptEnabled;$("pin-userscript").value=pin?.userScript||"";
+  $("pin-favicon").value=pin?.favicon||"";$("pin-codec").value=pin?.codec||"inherit";$("pin-userscript-enabled").checked=!!pin?.userScriptEnabled;$("pin-userscript").value=pin?.userScript||"";
   $("pin-preset").value="";$("pin-editor-delete").hidden=!pin;
   if(!dialog.open)dialog.showModal();
 }
@@ -260,7 +260,7 @@ function savePinEditor(event) {
   if(!url){status("Quick pin URL is required.","failed");return;}
   let parsed;try{parsed=new URL(url,location.href);}catch(_){status("Enter a valid URL or data: link.","failed");return;}
   if(!["http:","https:","vfs:","n3xn:","file:","data:"].includes(parsed.protocol)){status("Unsupported quick pin URL scheme.","failed");return;}
-  const pin={id:editingPinId||("pin-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),title:title||url,url,description:$("pin-description").value.trim(),favicon:$("pin-favicon").value.trim(),userScript:$("pin-userscript").value,userScriptEnabled:$("pin-userscript-enabled").checked};
+  const pin={id:editingPinId||("pin-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),title:title||url,url,description:$("pin-description").value.trim(),favicon:$("pin-favicon").value.trim(),codec:$("pin-codec").value||"inherit",userScript:$("pin-userscript").value,userScriptEnabled:$("pin-userscript-enabled").checked};
   const index=quickPins.findIndex(x=>x.id===editingPinId);if(index>=0)quickPins[index]=pin;else quickPins.push(pin);
   saveQuickPins();renderQuickPins();$("pin-editor-dialog").close();
 }
@@ -601,9 +601,9 @@ function openCloakedPopout(targetOverride="", pin=null) {
   // The VFS cloak document is written into this about:blank host directly.
   const popup=window.open("about:blank#DexX_Cloaked","_blank",features);
   if(!popup){status("Cloaked window blocked. Allow pop-ups for this site and retry.","failed");return;}
-  const encoded=proxy.encodePopoutTarget(target);
+  const encoded=proxy.encodePopoutTarget(target, pin?.codec && pin.codec !== "inherit" ? pin.codec : undefined);
   const config=JSON.stringify({url:encoded,aboutblank:true,pinId:pin?.id||""}).replace(/</g,"\\u003c");
-  const shellUrl=new URL("/dexx/popout.html?v=dexx-popout-19",location.origin).href;
+  const shellUrl=new URL("/dexx/popout.html?v=dexx-popout-20",location.origin).href;
   status("Writing the Cloaked runtime into about:blank…","loading");
   (async()=>{
     try{
