@@ -45,7 +45,7 @@
     </div>
     <form id="address-form" class="address-form">
       <span class="scheme">⌕</span>
-      <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter URL · vfs:///path/to/file.html">
+      <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter a website address">
       <button type="submit">Go</button>
     </form>
     <button id="bookmark" class="tool-button bookmark-action" type="button" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false">☆</button>
@@ -58,8 +58,8 @@
   <main id="viewport" class="viewport">
     <section class="welcome" id="welcome" aria-label="Dexx New Tab">
       <div class="newtab-content">
-        <div class="hero-mark" aria-label="n3xn">n3xn<span>://</span></div>
-        <p class="eyebrow">N3XN · DEXX PROXY ENGINE</p>
+        <div class="hero-mark" aria-label="DexX">DexX<span>://</span></div>
+        <p class="eyebrow">DEXX · STANDALONE BROWSER</p>
         <h1>Your web, your workspace.</h1>
         <form id="newtab-search-form" class="newtab-search-form" role="search">
           <span aria-hidden="true">⌕</span>
@@ -70,11 +70,11 @@
           <div class="quick-pins-heading"><strong>Quick pins</strong><span>Open in Cloaked windows</span></div>
           <div id="quick-pins" class="quick-pins"></div>
         </section>
-        <p class="sub newtab-description">Dexx is n3xn's beta browser engine, powered by Scramjet. Browse the web, open local VFS projects, and launch your pinned sites in dedicated Cloaked windows.</p>
+        <p class="sub newtab-description">DexX is a standalone browser powered by Scramjet. Browse the web, organize tabs and bookmarks, and launch sites in dedicated pop-out windows.</p>
         <div class="quick-links">
           <button data-url="https://example.com">Example</button>
           <button data-url="https://github.com">GitHub</button>
-          <button data-url="vfs:///">VFS root</button>
+          <button data-url="https://example.com/">Example site</button>
         </div>
         <p class="beta-note">VERY BETA · Some sites, downloads, sign-ins, and media may fail.</p>
       </div>
@@ -86,7 +86,7 @@
   <dialog id="settings" class="settings-dialog" aria-labelledby="settings-title">
     <div class="settings-panel settings-full">
       <div class="dialog-head">
-        <div><p class="settings-kicker">N3XN · DEXX BROWSER</p><h1 id="settings-title">Browser settings</h1></div>
+        <div><p class="settings-kicker">DEXX BROWSER</p><h1 id="settings-title">Browser settings</h1></div>
         <button id="settings-close" type="button" aria-label="Close settings" title="Close settings">×</button>
       </div>
       <section class="settings-card">
@@ -189,7 +189,7 @@
       </section>
       <section class="settings-card">
         <h2>Service worker updates</h2>
-        <p>Check the root n3xn service-worker registration. If an update is found, the button waits for it to install, activates it, and reloads the Dexx browser.</p>
+        <p>Check the standalone DexX service-worker registration. If an update is found, the button waits for it to install, activates it, and reloads the Dexx browser.</p>
         <div class="settings-actions"><button id="check-updates" class="primary" type="button">Check for updates</button></div>
         <div id="update-status" class="settings-status" role="status">Checking service-worker registration…</div>
       </section>
@@ -258,7 +258,7 @@
       <div class="dialog-head"><div><p class="settings-kicker">DEXX NEW TAB</p><h1 id="pin-editor-title">Quick pin</h1></div><button id="pin-editor-cancel" type="button" aria-label="Close pin editor">×</button></div>
       <label for="pin-preset">Start from a cloak preset</label><select id="pin-preset"><option value="">Choose a preset…</option></select>
       <label for="pin-title">Pin title</label><input id="pin-title" type="text" maxlength="100" required>
-      <label for="pin-url">URL (HTTP(S), VFS, or data:)</label><textarea id="pin-url" rows="2" required></textarea>
+      <label for="pin-url">URL (HTTP(S) or data:)</label><textarea id="pin-url" rows="2" required></textarea>
       <label for="pin-description">Description</label><input id="pin-description" type="text" maxlength="300">
       <label for="pin-favicon">Custom favicon URL (overrides page favicon)</label><input id="pin-favicon" type="text">
       <label class="checkline"><input id="pin-userscript-enabled" type="checkbox"> Run this pin's UserScript in the Cloaked window</label>
