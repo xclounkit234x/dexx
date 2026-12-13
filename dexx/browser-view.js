@@ -9,9 +9,9 @@ import { showTabMenu, showClosedTabsMenu } from "./browser-tab-menu.js";
 const FALLBACK_HOME = "yuki://home";
 const FALLBACK_APP_ID = "browserApp";
 const TAB_SOUND_ICON =
-  "https://gcore.jsdelivr.net/gh/PapirusDevelopmentTeam/papirus-icon-theme@master/Papirus/32x32/status/audio-volume-high.svg";
+  "/dexx/icons/volume-high.svg";
 const TAB_MUTED_ICON =
-  "https://gcore.jsdelivr.net/gh/PapirusDevelopmentTeam/papirus-icon-theme@master/Papirus/32x32/status/audio-volume-muted.svg";
+  "/dexx/icons/volume-muted.svg";
 function makeId(base, suffix) {
   return base + "-" + suffix;
 }
@@ -64,14 +64,14 @@ function buildSidebar(suffix, fireAction, els) {
   const brandIcon = createElement("img", {
     className: "sidebar-brand-icon",
     attributes: {
-      src: "https://gcore.jsdelivr.net/gh/NaoTomori1/YukiOS@main/static/icons/logo.png",
-      alt: "Yuki Browser",
+      src: "/dexx/icons/dexx-icon.svg",
+      alt: "DexX Browser",
     },
   });
   sidebarHeader.appendChild(brandIcon);
   const sidebarTitle = createElement("span", {
     className: "sidebar-title",
-    text: "Yuki Browser",
+    text: "DexX Browser",
   });
   sidebarHeader.appendChild(sidebarTitle);
   const headerActions = createElement("div", {
