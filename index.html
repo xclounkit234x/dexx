@@ -463,6 +463,14 @@
           <button id="wisp-set-btn" class="wisp-btn">Set</button>
           <button id="wisp-reset-btn" class="wisp-btn reset">Reset</button>
         </div>
+        <div class="wisp-divider"></div>
+        <div class="wisp-label">SMART RELAY POOL · 16 WISP ENDPOINTS</div>
+        <div class="wisp-row">
+          <select id="relay-select" aria-label="Choose Wisp relay" style="flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(126,200,255,.3);border-radius:999px;color:#cfe9ff;padding:.55rem .8rem">
+            <option value="auto">Automatic (recommended)</option>
+          </select>
+        </div>
+        <p id="relay-status" role="status" style="margin-top:.55rem;font-size:.7rem;color:rgba(255,255,255,.55);line-height:1.4">Preparing relay pool…</p>
 
         <div class="wisp-divider"></div>
 
@@ -514,6 +522,7 @@
     <div id="reload-toast"></div>
 
     <script type="module">
+      import { RelayManager, DEFAULT_RELAYS } from "./relay-manager.js"
       // IMMEDIATE marker — if you don't see "Script started..." appear
       // instantly on page load, the module script is not executing at all,
       // which means this is a deployment/caching issue, not a logic bug.
@@ -549,6 +558,8 @@
       const wispSetBtn  = document.getElementById('wisp-set-btn')
       const wispResetBtn = document.getElementById('wisp-reset-btn')
       const wispToast   = document.getElementById('wisp-toast')
+      const relaySelect = document.getElementById('relay-select')
+      const relayStatus = document.getElementById('relay-status')
       const transportLibcurlBtn = document.getElementById('transport-libcurl-btn')
       const transportEpoxyBtn   = document.getElementById('transport-epoxy-btn')
       const transportSaveBtn   = document.getElementById('transport-save-btn')
@@ -739,7 +750,7 @@
       }
 
       const BASE = new URL('./', document.baseURI).pathname
-      let DEFAULT_WISP = 'wss://anura.pro/wisp/'
+      let DEFAULT_WISP = DEFAULT_RELAYS[0]
       let DEFAULT_TRANSPORT = 'libcurl'
 
       // Fetch fork-configurable defaults from wisp.txt and transport.txt at
@@ -767,6 +778,17 @@
         }
       }
       let currentConn = null // set once bare-mux connection object exists
+      const relayManager = new RelayManager({
+        relays: DEFAULT_RELAYS,
+        primary: DEFAULT_RELAYS[0],
+        onChange: ({ active, relays }) => {
+          if (relayStatus) {
+            const healthy = relays.filter(x => x.cooldownUntil <= Date.now()).length
+            relayStatus.textContent = active ? 'Active: ' + active + ' · ' + healthy + '/' + relays.length + ' relays out of cooldown' : 'Checking relay pool…'
+          }
+          if (relaySelect && document.activeElement !== relaySelect) relaySelect.value = relayManager.manual ? (active || 'auto') : 'auto'
+        }
+      })
       let currentTransport = DEFAULT_TRANSPORT // 'libcurl' or 'epoxy'
       let pendingTransport = DEFAULT_TRANSPORT // what's selected in UI but not yet saved
 
@@ -856,10 +878,7 @@
         const originalText = wispSetBtn.textContent
         wispSetBtn.textContent = 'Setting…'
         try {
-          await currentConn.setTransport(
-            transportPath(currentTransport),
-            [{ wisp: url }]
-          )
+          await relayManager.select(url, currentConn, transportPath, currentTransport)
           if (persist) saveWisp(url)
           wispInput.value = url
           wispSetBtn.textContent = 'Set'
@@ -915,7 +934,7 @@
         try {
           const wispUrl = wispInput.value || getSavedWisp()
           await Promise.race([
-            currentConn.setTransport(transportPath(method), [{ wisp: wispUrl }]),
+            relayManager.switchTransport(method, currentConn, transportPath),
             new Promise((_, rej) => setTimeout(() => rej(new Error('Timed out after 10s — transport module may have failed to load or initialize (check the file is valid JS, not an HTML page)')), 10000))
           ])
           currentTransport = method
@@ -1260,17 +1279,40 @@
         const conn = new _0zzl94._ak44v7(BASE + 'bare-mux/bare-mux-worker.js')
         currentTransport = getSavedTransport()
         try {
-          await conn.setTransport(transportPath(currentTransport), [{ wisp: WISP }])
+          if (!DEFAULT_RELAYS.includes(WISP)) relayManager.relays.unshift(WISP)
+          await relayManager.connect(conn, transportPath, currentTransport)
         } catch (err) {
           // If the saved transport (e.g. epoxy.mjs missing/broken) fails,
           // fall back to libcurl instead of bricking the entire site
           console.warn('[Scramjet STATIC] Saved transport failed, falling back to libcurl:', err)
           currentTransport = 'libcurl'
           saveTransportChoice('libcurl')
-          await conn.setTransport(transportPath('libcurl'), [{ wisp: WISP }])
+          await relayManager.connect(conn, transportPath, 'libcurl')
         }
         currentConn = conn
         await verifyActiveTransport()
+        if (relaySelect) {
+          relaySelect.innerHTML = '<option value="auto">Automatic (recommended)</option>' +
+            relayManager.relays.map(url => '<option value="' + url.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + url + '</option>').join('')
+          relaySelect.value = 'auto'
+          relaySelect.addEventListener('change', async () => {
+            if (relaySelect.value === 'auto') {
+              relayManager.manual = false
+              await relayManager.recover(currentConn, transportPath)
+              return
+            }
+            try {
+              await relayManager.select(relaySelect.value, currentConn, transportPath, currentTransport)
+              wispInput.value = relaySelect.value
+              saveWisp(relaySelect.value)
+              showToast()
+            } catch (e) {
+              relayStatus.textContent = 'Relay selection failed: ' + e.message
+            }
+          })
+        }
+        window.addEventListener('online', () => relayManager.recover(currentConn, transportPath))
+        window.addEventListener('offline', () => { if (relayStatus) relayStatus.textContent = 'Offline — relay recovery paused' })
 
         history.replaceState({ home: true }, '')
         status.textContent = 'Ready'
