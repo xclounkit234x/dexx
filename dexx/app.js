@@ -1,9 +1,9 @@
 import * as proxy from "../js/offline-proxy.js?v=popout-shuffle-2";
 import { buildBrowserView } from "./browser-view.js?v=yuki-browser-4";
-import { initWindowControls } from "./window-controls.js?v=dexx-window-controls-13";
-import { createSettingsController, readSavedWisp } from "./modules/settings.js?v=dexx-browser-12";
+import { initWindowControls } from "./window-controls.js?v=dexx-window-controls-15";
+import { createSettingsController, readSavedWisp } from "./modules/settings.js?v=dexx-browser-13";
 import { toggleEruda } from "../js/eruda.js?v=dexx-eruda-2";
-import { initSettingsExtras } from "./settings-page.js?v=dexx-browser-12";
+import { initSettingsExtras } from "./settings-page.js?v=dexx-browser-13";
 import { CLOAK_PRESETS, enrichPreset } from "../js/cloak-presets.js";
 import { encodeDexxFile, decodeDexxFile, downloadDexxFile } from "./data-format.js?v=dexx-file-1";
 
@@ -521,6 +521,18 @@ async function navigate(tab, input, { replace = false, history = true } = {}) {
       const preferredWisp = readSavedWisp();
       if (preferredWisp) await proxy.setWisp(preferredWisp);
       tab.frame.go(url);
+      const requestedUrl = url;
+      clearTimeout(tab._blankRecoveryTimer);
+      tab._blankRecoveryTimer = window.setTimeout(() => {
+        if (tab.url !== requestedUrl || tab.localUrl || tab._recoveryAttempted) return;
+        let current = "";
+        try { current = tab.frame.frame.contentWindow.location.href; } catch (_) {}
+        if (current === "about:blank" || current === "about:srcdoc" || !current) {
+          tab._recoveryAttempted = true;
+          console.warn("[Dexx] Restored proxy tab remained blank; retrying its navigation:", requestedUrl);
+          try { tab.frame.go(requestedUrl); } catch (error) { console.error("[Dexx] Blank-tab recovery failed:", error); }
+        }
+      }, 2200);
     }
     tab.url = url; tab.realUrl = url; tab.title = url; tab.favicon = ""; tab._faviconFallbackAllowed = false; tab._navigationStartedAt = Date.now();
     if (history) {
@@ -545,6 +557,7 @@ function closeTab(id) {
   if (index < 0) return;
   const [tab] = tabs.splice(index, 1);
   if (tab._metadataTimer) clearInterval(tab._metadataTimer);
+  if (tab._blankRecoveryTimer) clearTimeout(tab._blankRecoveryTimer);
   closedTabs.unshift({ url: tab.url, title: tab.title, favicon: tab.favicon || "", history: tab.history.slice(-80), historyIndex: tab.historyIndex, isPinned: tab.isPinned === true, isMuted: tab.isMuted === true });
   closedTabs = closedTabs.slice(0, 10);
   try { tab.frame.frame.remove(); } catch (_) {}
