@@ -1,6 +1,6 @@
 
 /* n3xn VFS SW v4.0.100-beta — Scramjet route canonicalization fix */
-const SHELL = "n3xn-shell-v4-0-100";
+const SHELL = "dexx-shell-v1";
 let workspaceAuthToken = null;
 let workspaceAuthClientId = null;
 const PYODIDE_CACHE = "n3xn-pyodide-v1";
@@ -19,7 +19,7 @@ const MONACO_PACKAGE_MANIFEST_KEY = self.location.origin + "/monaco/__package_ma
 const MONACO_PACKAGE_COMPLETE_KEY = self.location.origin + "/monaco/__package_complete_" + MONACO_VERSION + ".json";
 let monacoPackageWarmPromise = null;
 const OFFLINE_ASSET_CACHE = "n3xn-offline-assets-v1";
-const DEXX_CACHE = "n3xn-dexx-proxy-offline-v54";
+const DEXX_CACHE = "dexx-proxy-offline-v1";
 const DEXX_PREFIX = "/dexx/";
 const SCRAMJET_PREFIX = "/scramjet/";
 const DEXX_LEGACY_PREFIXES = ["/scramjet/proxy/", "/dexx/proxy/"];
@@ -50,7 +50,7 @@ function dexxNetworkLog(event, phase, extra = {}) {
 }
 const DEXX_ROUTE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const DEXX_WASM_LOCAL = new URL("./scramjet.wasm.wasm", self.location.href).href;
-const DEXX_WASM_REMOTE = "https://cdn.jsdelivr.net/gh/xk234/n3xn-vfs@beta/scramjet.wasm.wasm";
+
 const DEXX_DB_STORES = ["config", "cookies", "redirectTrackers", "referrerPolicies", "publicSuffixList"];
 let dexxActiveWisp = null;
 // Per-document preferences are keyed by the actual service-worker client ID.
@@ -647,136 +647,49 @@ let offlineReact = true;
 let offlineCdn = true;
 
 const SHELL_URLS = [
-  "./",
-  "./index.html",
-  "./preinstalled.json",
-  "./theme/",
-  "./theme/index.html",
-  "./theme/theme.css",
-  "./theme/theme.js",
-  "./theme.html",
-  "./js/account-theme-bridge.js",
-  "./js/app-window-notice.js",
-  "./n3xn-cloak-privacy-tools/device-support.js",
-  "./n3xn-cloak-privacy-tools/app-mode.js",
-  "./n3xn-cloak-privacy-tools/cloak-shell.js",
-  "./n3xn-cloak-privacy-tools/privacy-tools.js",
-  "./n3xn-cloak-privacy-tools/shell-frame.js",
-  "./n3xn-cloak-privacy-tools/cloak-shell.js",
-  "./n3xn-cloak-privacy-tools/index.js",
-  "./explorer/index.html",
-  "./V0RT3X_chat.html",
-  "./n3xn-ai.html",
-  "./n3xn-chat.html",
-  "./manifest.webmanifest",
-  "./monaco/languages.json",
-  "./n3xn-lang-highlights.js",
-  "./css/theme.css",
-  "./css/app.css",
-  "./css/crt-polish.css",
-  "./css/devtools.css",
-  "./devtools.js",
-  "./devtools.css",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./js/app.js",
-  "./js/modal.js",
-  "./js/plugin-system.js",
-  "./plugins/crt-visual.js",
-  "./plugins/monaco-workbench.js",
-  "./plugins/p5-runtime.js",
-  "./js/version.js",
-  "./js/compress.js",
-  "./js/offline-proxy.js",
-  "./js/penguin-eruda.js",
-  "./js/eruda-controls.js",
-  "./js/eruda.js",
-  "./js/proxy-page-shell.js",
-  "./js/proxy-page-shell-controller.js",
-  "./js/runtime-agent.js",
+  "./dexx/",
   "./dexx/index.html",
-  "./dexx/popout.html",
-  "./dexx/popout.css",
-  "./dexx/README.md",
   "./dexx/app.css",
+  "./dexx/browser-native.css",
   "./dexx/app.js",
-  "./dexx/data-format.js",
-  "./js/cloak-presets.js",
+  "./dexx/browser-view.js",
+  "./dexx/browser-compat.js",
+  "./dexx/browser-dom.js",
+  "./dexx/browser-tab-menu.js",
   "./dexx/window-controls.js",
   "./dexx/modules/settings.js",
   "./dexx/settings-page.js",
+  "./dexx/data-format.js",
   "./dexx/api.js",
-  "./dexx/penguinproxy-sw.reference.js",
-  "./dexx/penguinproxy-script.reference.js",
+  "./dexx/popout.html",
+  "./dexx/popout.css",
+  "./dexx/manifest.webmanifest",
+  "./dexx/register-sw.js",
+  "./dexx/icons/dexx-icon.svg",
+  "./dexx/icons/dexx-maskable.svg",
+  "./dexx/icons/volume-high.svg",
+  "./dexx/icons/volume-muted.svg",
+  "./dexx/bareworker.js",
   "./dexx/scramjet.all.js",
   "./dexx/scramjet.sync.js",
-  "./dexx/scramjet.sync.js.map",
-  "./dexx/bareworker.js",
   "./scramjet.wasm.wasm",
-  "./js/themes-catalog.js",
-  "./js/settings-app.js",
-  "./js/connectors-app.js",
-  "./js/codemirror-loader.js",
-  "./settings/index.html",
-  "./connectors/index.html",
-  "./mc/index.html",
-
-  "./js/chat.js",
-  "./js/collab.js",
-  "./js/crypto.js",
-  "./js/custom-languages.js",
-  "./js/db.js",
-  "./js/encoding.js",
-  "./js/editor.js",
-  "./js/image-editor.js",
-  "./js/jspaint-bridge.js",
-  "./jspaint/index.html",
-  "./jspaint/sw.js",
-  "./jspaint/src/sw-register.js",
-  "./jspaint/src/n3xn-eruda.js",
+  "./bare-mux/bare-mux.js",
+  "./bare-mux/bare-mux-worker.js",
+  "./transport/libcurl.mjs",
+  "./js/offline-proxy.js",
+  "./js/eruda.js",
+  "./js/eruda-controls.js",
+  "./js/penguin-eruda.js",
+  "./js/proxy-page-shell.js",
+  "./js/proxy-page-shell-controller.js",
+  "./js/cloak-presets.js",
   "./eruda/eruda.js",
   "./eruda/n3xn-eruda.css",
-  "./jspaint/lib/os-gui/MenuBar.js",
-  "./js/fs.js",
-  "./js/opfs-storage.js",
-  "./js/game-runner.js",
-  "./js/github.js",
-  "./js/html-visual.js",
-  "./js/html-editor-host.js",
-  "./html-editor/index.html",
-  "./html-editor/css/editor.css",
-  "./html-editor/src/bridge.js",
-  "./html-editor/src/project.js",
-  "./html-editor/src/editor.js",
-  "./html-editor/src/preview.js",
-  "./html-editor/src/tools.js",
-  "./html-editor/src/workspaces.js",
-  "./html-editor/src/main.js",
-  "./js/lang-runner.js",
-  "./js/media-editor.js",
-  "./js/minecraft.js",
-  "./js/monaco-settings.js",
-  "./js/n3-site.js",
-  "./js/n3xn-config.js",
-  "./js/n3xn-devtools.js",
-  "./js/penguin-eruda.js",
-  "./js/eruda.js",
-  "./js/nexc.js",
-  "./js/nmath.js",
-  "./js/performance.js",
-  "./js/python.js",
-  "./js/react-runner.js",
-  "./js/runner.js",
-  "./js/workspaces.js",
-  "./js/security-review.js",
-  "./js/runtime-monitor.js",
-  "./js/runtime-agent.js",
-  "./js/runtime-devtools.js",
-  "./js/workspace-relay.js",
-  "./js/storage-backends.js",
-  "./js/terminal.js",
-  "./js/vfs-picker.js",
-  "./js/xdebug.js",
+  "./vendor/fontawesome/css/all.min.css",
+  "./vendor/fontawesome/webfonts/fa-brands-400.woff2",
+  "./vendor/fontawesome/webfonts/fa-regular-400.woff2",
+  "./vendor/fontawesome/webfonts/fa-solid-900.woff2",
+  "./vendor/fontawesome/webfonts/fa-v4compatibility.woff2"
 ];
 
 const MONACO_CORE = [
@@ -845,11 +758,8 @@ const EXTERNAL_CORE = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      await saveFlags();
       const cache = await caches.open(SHELL);
       await Promise.all(SHELL_URLS.map((u) => cache.add(u).catch(() => null)));
-      // Keep installation lean: do not block activation on optional heavy packs.
-      await Promise.all([warmMonaco(), warmEruda(), warmErudaPlugins(), warmJsZip(), warmJQuery()]);
       await self.skipWaiting();
     })()
   );
@@ -858,10 +768,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL, LOCAL_VENDOR_CACHE, MONACO_CDN_CACHE, PYODIDE_CACHE, CDN_CACHE, OFFLINE_ASSET_CACHE, DEXX_CACHE, JSPAINT_CACHE]);
+      const keep = new Set([SHELL, LOCAL_VENDOR_CACHE, DEXX_CACHE]);
       const keys = await caches.keys();
       await Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)));
-      await loadFlags();
       await self.clients.claim();
     })()
   );
@@ -1396,8 +1305,7 @@ async function warmDexxWasm() {
   const cache = await caches.open(SHELL);
   if (await cache.match(DEXX_WASM_LOCAL)) return true;
   try {
-    let response = await fetch(DEXX_WASM_LOCAL, { cache: "no-store" });
-    if (!response.ok) response = await fetch(DEXX_WASM_REMOTE, { mode: "cors", credentials: "omit", cache: "reload" });
+    const response = await fetch(DEXX_WASM_LOCAL, { cache: "no-store" });
     if (!response.ok) throw new Error("Dexx Proxy WASM HTTP " + response.status);
     const bytes = await response.arrayBuffer();
     if (bytes.byteLength < 100000) throw new Error("Dexx Proxy WASM was incomplete");
