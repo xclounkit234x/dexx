@@ -1,7 +1,7 @@
 import * as proxy from "../js/offline-proxy.js?v=popout-shuffle-2";
 import { buildBrowserView } from "./browser-view.js?v=yuki-browser-4";
-import { initWindowControls } from "./window-controls.js?v=dexx-window-controls-15";
-import { createSettingsController, readSavedWisp } from "./modules/settings.js?v=dexx-browser-13";
+import { initWindowControls } from "./window-controls.js?v=dexx-window-controls-16";
+import { createSettingsController, readSavedWisp } from "./modules/settings.js?v=dexx-browser-14";
 import { toggleEruda } from "../js/eruda.js?v=dexx-eruda-2";
 import { initSettingsExtras } from "./settings-page.js?v=dexx-browser-13";
 import { CLOAK_PRESETS, enrichPreset } from "../js/cloak-presets.js";
