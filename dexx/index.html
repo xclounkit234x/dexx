@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="DexX">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="/dexx/register-sw.js" defer></script>
+  <script src="/dexx/pwa.js" defer></script>
   <base href="/">
   <link rel="stylesheet" href="/dexx/app.css?v=dexx-browser-36">
   <link rel="stylesheet" href="/dexx/browser-native.css?v=yuki-native-3">
@@ -26,7 +27,8 @@
     <div class="top-actions">
       <span id="engine-status" class="status"><i></i> Starting backend</span>
       <button id="devtools" class="tool-button" title="Open DexX DevTools">⌘ DevTools</button>
-      <button id="settings-open" class="tool-button" type="button" title="Open Dexx settings">⚙ Settings</button>
+      <button id="install-app" class="tool-button" type="button" title="Install DexX" hidden>＋ Install</button>
+      <button id="settings-open" class="tool-button" type="button" title="Open DexX settings">⚙ Settings</button>
     </div>
   </header>
   <main id="yuki-browser-root" aria-label="DexX Browser interface"></main>
