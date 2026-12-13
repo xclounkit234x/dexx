@@ -41,28 +41,15 @@ function normalizeInput(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
   if (/^dexx:\/\/(?:newtab|settings|bookmarks)\/?$/i.test(raw)) return raw.toLowerCase().replace(/\/$/,"");
-  if (/^(https?|vfs|n3xn|file):\/\//i.test(raw) || /^data:/i.test(raw)) return raw;
-  if (raw.startsWith("~/")) return "vfs:///" + raw.slice(2);
-  if (raw.startsWith("/")) return "vfs://" + raw;
-  // Treat host-like input as HTTPS; ordinary words/sentences remain Google searches.
+  if (/^https?:\/\//i.test(raw) || /^data:/i.test(raw)) return raw;
   if (/^(?:localhost|(?:\d{1,3}\.){3}\d{1,3}|\[[0-9a-f:]+\]|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?::\d{1,5})?(?:[/?#].*)?$/i.test(raw)) return "https://" + raw;
   return "https://www.google.com/search?q=" + encodeURIComponent(raw);
 }
-function vfsUrl(value) {
-  const isFile = /^file:\/\//i.test(value);
-  if (!isFile && !/^(vfs|n3xn):\/\//i.test(value)) return null;
-  const parsed = new URL(value);
-  let path = isFile ? (parsed.pathname || "/") : (parsed.host ? "/" + parsed.host : "") + parsed.pathname;
-  if (isFile && parsed.host && parsed.host !== "localhost") path = "/" + parsed.host + path;
-  path = decodeURIComponent(path || "/").replace(/\\/g, "/");
-  const parts = path.split("/").filter(Boolean);
-  if (parts.some((part) => part === "." || part === "..")) throw new Error("VFS paths cannot traverse outside the virtual root.");
-  return location.origin + "/__n3xn__/vfs/" + parts.map(encodeURIComponent).join("/") + parsed.search + parsed.hash;
-}
+function vfsUrl() { return null; }
 function safeStoredFavicon(value) { const icon=String(value||"").slice(0,1200); return icon.toLowerCase().includes("google.com/s2/favicons") ? "" : icon; }
 function safeStoredUrl(value) {
   const url = String(value || "");
-  return !url || /^(https?:|vfs:|n3xn:|file:|data:|dexx:)/i.test(url) ? url : "";
+  return !url || /^(https?:|data:|dexx:)/i.test(url) ? url : "";
 }
 function readBrowserState() {
   try {
@@ -238,7 +225,7 @@ function saveBookmarkEditor(event) {
   event.preventDefault();
   const url=$("bookmark-url").value.trim();if(!url){status("Bookmark URL is required.","failed");return;}
   let parsed;try{parsed=new URL(url,location.href);}catch(_){status("Invalid bookmark URL.","failed");return;}
-  if(!["http:","https:","vfs:","n3xn:","file:","data:"].includes(parsed.protocol)){status("Unsupported bookmark URL.","failed");return;}
+  if(!["http:","https:","data:"].includes(parsed.protocol)){status("Unsupported bookmark URL.","failed");return;}
   const value={id:editingBookmarkId||("bm-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),url,title:$("bookmark-title").value.trim()||url,description:$("bookmark-description").value.trim(),folder:$("bookmark-folder").value.trim()||"Bookmarks bar",favicon:$("bookmark-favicon").value.trim(),createdAt:Date.now()};
   const index=bookmarks.findIndex(x=>x.id===editingBookmarkId);if(index>=0)bookmarks[index]=value;else bookmarks.push(value);
   renderBookmarkManager();renderBookmarks();updateBookmarkButton();persistState();fillBookmarkEditor({});
@@ -345,7 +332,7 @@ async function newTab(url = "dexx://newtab", options = {}) {
   let framePolicy = {};
   try { framePolicy = JSON.parse(localStorage.getItem("dexx.framePolicy") || "{}") || {}; } catch (_) {}
   const frameOptions = {
-    title: "n3xn browser tab",
+    title: "DexX browser tab",
     allow: String(framePolicy.allow || "fullscreen; autoplay; clipboard-read; clipboard-write; gamepad"),
     allowFullscreen: framePolicy.allowFullscreen !== false,
     // Mark this as a first-party Dexx tab so the injected proxy cloak can
@@ -1111,7 +1098,7 @@ async function boot() {
     $("welcome").hidden = false;
     $("welcome").style.display = "flex";
     const p = $("welcome").querySelector(".sub");
-    if (p) p.textContent = "Dexx Proxy could not start: " + (error.message || error) + " · Open n3xn Eruda for details.";
+    if (p) p.textContent = "DexX Browser could not start: " + (error.message || error) + " · Open DexX DevTools for details.";
   }
 }
 boot();
