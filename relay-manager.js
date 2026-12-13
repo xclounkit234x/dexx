@@ -173,6 +173,27 @@ export class RelayManager {
     throw new Error("Transport switch failed across relay pool: " + errors.join("; "));
   }
 
+
+  startMonitoring(conn, transportPath) {
+    if (this.monitorTimer) clearInterval(this.monitorTimer);
+    this.monitorTimer = setInterval(async () => {
+      if (!navigator.onLine || !conn || this.manual || this.monitorBusy) return;
+      this.monitorBusy = true;
+      try {
+        if (this.active) {
+          const result = await this.probe(this.active, 3500);
+          if (result.ok) this.record(this.active, true, result.latency);
+          else {
+            this.record(this.active, false);
+            await this.connect(conn, transportPath, this.transport);
+          }
+        }
+      } catch (e) {
+        console.warn("[Scramjet] Scheduled relay recovery failed:", e);
+      } finally { this.monitorBusy = false; }
+    }, 45000);
+  }
+
   async recover(conn, transportPath) {
     if (this.manual || !conn || !navigator.onLine) return;
     const current = this.active;
