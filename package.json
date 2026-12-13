@@ -1,7 +1,8 @@
 {
   "name": "scramjet-static",
   "version": "2.0.0",
-  "description": "Static Scramjet browser with smart multi-transport failover",
+  "private": true,
+  "description": "Static Scramjet browser deployed as a Cloudflare Workers Static Assets site",
   "main": "index.html",
   "repository": {
     "type": "git",
@@ -12,8 +13,16 @@
     "proxy",
     "static",
     "wisp",
-    "browser"
+    "browser",
+    "cloudflare-workers"
   ],
   "author": "xclounkit234x",
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "deploy": "npx --yes cf@latest deploy .",
+    "preview": "npx --yes cf@latest previews deploy ."
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }
