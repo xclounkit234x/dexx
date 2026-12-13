@@ -342,6 +342,11 @@ async function newTab(url = "dexx://newtab", options = {}) {
   if (framePolicy.sandboxEnabled) frameOptions.sandbox = String(framePolicy.sandbox || "allow-scripts allow-same-origin allow-forms allow-popups");
   const viewport=yukiBrowserView?.viewportContainer||$("viewport");
   const frame = await proxy.createFrame(viewport, "", frameOptions);
+  // Scramjet needs a stable browsing-context name for each managed frame.
+  // Without it, secondary tabs can remain at their initial about:blank document.
+  frame.frame.name = "dexx-tab-" + id;
+  frame.frame.id = "dexx-frame-" + id;
+  frame.frame.dataset.dexxTabId = String(id);
   frame.frame.classList.add("browser-frame","file-protocol-viewport");
   // One persistent iframe per tab, exactly like YukiOS. Do not set position
   // here: browser-native.css positions viewport iframes against the shared
