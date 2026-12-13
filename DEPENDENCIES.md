@@ -29,7 +29,7 @@ This inventory distinguishes code shipped with DexX from services that must rema
 
 ## Deployment boundary
 
-Cloudflare Pages serves static assets and the service worker over HTTPS. The repository's `_headers` file configures COOP and COEP for cross-origin isolation. The client uses a persistent WSS connection to a configured WISP relay through Bare-Mux/libcurl. Pages itself does not run that relay and cannot open arbitrary outbound TCP sockets as a static-site host; the relay must be separately operated and reachable. If a relay is unavailable, the browser cannot proxy arbitrary destination traffic merely by virtue of being deployed on Pages.
+Cloudflare Pages serves static assets and the service worker over HTTPS. The app intentionally does not set COOP, COEP, or blanket CORS response headers, because those policies can break remote sites and embedded resources; SharedArrayBuffer-dependent features may consequently be unavailable. The client uses a persistent WSS connection to a configured WISP relay through Bare-Mux/libcurl. Pages itself does not run that relay and cannot open arbitrary outbound TCP sockets as a static-site host; the relay must be separately operated and reachable. If a relay is unavailable, the browser cannot proxy arbitrary destination traffic merely by virtue of being deployed on Pages.
 
 ## External code policy
 
