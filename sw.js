@@ -664,7 +664,7 @@ const SHELL_URLS = [
   "./dexx/popout.html",
   "./dexx/popout.css",
   "./dexx/manifest.webmanifest",
-  "./dexx/register-sw.js",
+  "./dexx/register-sw.js","./dexx/pwa.js",
   "./dexx/icons/dexx-icon.svg",
   "./dexx/icons/dexx-maskable.svg",
   "./dexx/icons/volume-high.svg",
