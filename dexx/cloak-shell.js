@@ -3,7 +3,7 @@
  * installed/app display modes and keeps the real HTTPS app in a same-origin
  * nested frame so its storage and root service-worker scope remain intact.
  */
-import { getAppMode } from "./app-mode.js";
+import { getAppMode } from "./app-mode.js?v=dexx-app-mode-1";
 const SANDBOX = "allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts";
 const ALLOW = "accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gamepad; gyroscope; microphone; camera; display-capture; picture-in-picture; web-share";
 function escapeAttr(value) {
