@@ -5,7 +5,7 @@
  */
 export const DEFAULT_WISP = "wss://hurt-agata-liventcord-api-7072e9a6.koyeb.app/";
 const BARE_MUX_SCRIPT = new URL("../bare-mux/bare-mux.js", import.meta.url).href;
-const EPOXY_URL = new URL("../transport/epoxy.mjs", import.meta.url).href;
+const EPOXY_URL = new URL("../transport/libcurl.mjs", import.meta.url).href;
 const BASE = new URL("../dexx/", import.meta.url);
 // Each browser UI owns a matching visible proxy route. The shared root SW
 // normalizes both prefixes only at the engine boundary.
