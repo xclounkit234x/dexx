@@ -267,7 +267,7 @@
       <label for="pin-title">Pin title</label><input id="pin-title" type="text" maxlength="100" required>
       <label for="pin-url">URL (HTTP(S) or data:)</label><textarea id="pin-url" rows="2" required></textarea>
       <label for="pin-description">Description</label><input id="pin-description" type="text" maxlength="300">
-      <label for="pin-favicon">Custom favicon URL (overrides page favicon)</label><input id="pin-favicon" type="text">
+      <label for="pin-favicon">Custom favicon URL (overrides page favicon)</label><input id="pin-favicon" type="text">\n      <label for="pin-codec">Proxy URL encoding for this pin</label><select id="pin-codec"><option value="inherit">Use browser default</option><option value="scramjet">Scramjet (standard)</option><option value="percent">Percent encoding</option><option value="shuffle">Security shuffle</option><option value="base64">Base64</option><option value="base64url">Base64 URL-safe</option><option value="hex">Hex</option><option value="uri">URI</option></select>
       <label class="checkline"><input id="pin-userscript-enabled" type="checkbox"> Run this pin's UserScript in the Cloaked window</label>
       <label for="pin-userscript">Pin UserScript</label><textarea id="pin-userscript" class="small-code" rows="8" spellcheck="false" placeholder="// Runs in this pin's proxied document"></textarea>
       <p class="warning">Pin scripts run with the proxied page's privileges. Only use scripts you trust. Data URLs with opaque/non-HTML content cannot accept page scripts.</p>
