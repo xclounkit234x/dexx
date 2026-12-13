@@ -1,6 +1,6 @@
 /**
- * DexX top-level blob cloak shell. Wraps every top-level HTTPS app document
- * while leaving embedded iframe instances untouched.
+ * DexX installed-app blob cloak shell. Only wraps the top-level app in
+ * installed/app display modes; embedded iframe instances remain untouched.
  */
 import { getAppMode } from "./app-mode.js?v=dexx-app-mode-1";
 const SANDBOX = "allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts";
@@ -44,7 +44,7 @@ export function activateDexxAppCloak({ force = false, appUrl = globalThis.locati
     return { activated:false, reason:"blob-shell-failed", error };
   }
 }
-export const cloakShellResult = activateDexxAppCloak({ force:true });
+export const cloakShellResult = activateDexxAppCloak();
 if (typeof window !== "undefined") {
   window.dexxAppMode = getAppMode();
   window.dexxCloakShellResult = cloakShellResult;
