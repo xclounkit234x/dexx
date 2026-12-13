@@ -7,8 +7,9 @@
 <link rel="manifest" href="/dexx/manifest.webmanifest">
 <title>Dexx Cloaked</title>
 <link id="n3xn-proxy-icon" rel="icon" href="/dexx/icons/dexx-icon.svg">
-<link rel="stylesheet" href="/dexx/popout.css?v=dexx-popout-12">
+<link rel="stylesheet" href="/dexx/popout.css?v=dexx-popout-13">
 <script src="/dexx/register-sw.js" defer></script>
+<script type="module" src="/dexx/cloak-shell.js?v=dexx-app-cloak-2"></script>
 </head>
 <body>
 <header class="dexx-popout-titlebar"><span class="dexx-popout-brand"><b>D</b> DexX <small>BROWSER</small></span><span class="dexx-popout-title" id="dexx-popout-title">Cloaked window</span></header>
@@ -27,6 +28,31 @@
   const pinId = params.get("pinId") || String(config.pinId || "");
   const layer = document.getElementById("n3xn-cloak-layer");
   const icon = document.getElementById("n3xn-proxy-icon");
+  // Pop-out chrome owns its settings UI independently of the proxied page's
+  // load state. The outer iframe is the controlled frame; the page controller
+  // can later attach its title/favicon and devtools bridges to the inner page.
+  let popoutTab = { url: location.href, realUrl: location.href, title: document.title || "Dexx Cloaked", frame: { frame: layer }, windowSettings: null, localUrl: false, shellManaged: true };
+  let popoutControls = null;
+  const popoutControlsReady = import("/dexx/window-controls.js?v=dexx-window-controls-17").then(({ initWindowControls }) => {
+    popoutControls = initWindowControls({
+      getActiveTab: () => popoutTab,
+      onChange: () => {},
+      actions: {
+        toggleSettings: () => document.getElementById("dexx-floating-button")?.click(),
+        toggleF5: () => popoutControls?.setSetting("extraInfo", !popoutControls.getSettings(popoutTab).extraInfo, "window"),
+        reload: () => { try { layer.contentWindow.location.reload(); } catch (_) {} }
+      }
+    });
+    popoutTab.windowSettings = popoutControls.forUrl(popoutTab.url);
+    popoutControls.apply(popoutTab);
+    window.__N3XN_DEXX_WINDOW_CONTROLS = popoutControls;
+    window.__N3XN_DEXX_SHELL_TAB = popoutTab;
+    window.__N3XN_DEXX_CONTROLS_READY = true;
+    return popoutControls;
+  }).catch(error => {
+    console.warn("[Dexx Cloaked] Pop-out settings initialization failed:", error);
+    return null;
+  });
   const pin = (() => {
     try { return (JSON.parse(localStorage.getItem("n3xn_dexx_quick_pins_v1") || "[]") || []).find(item => item && item.id === pinId) || null; }
     catch (_) { return null; }
@@ -42,6 +68,9 @@
     if (!encoded) throw new Error("No encoded destination was supplied.");
     const { decodePopoutTarget } = await import("/js/offline-proxy.js?v=popout-shuffle-1");
     const target = new URL(await decodePopoutTarget(encoded));
+    await popoutControlsReady;
+    popoutTab.url = target.href; popoutTab.realUrl = target.href; popoutTab.title = pin?.title || target.hostname || "Dexx Cloaked";
+    if (popoutControls) { popoutTab.windowSettings = popoutControls.forUrl(target.href); popoutControls.apply(popoutTab); }
     if (!["http:", "https:", "data:"].includes(target.protocol)) throw new Error("Unsupported destination scheme: " + target.protocol);
     document.documentElement.dataset.n3xnTargetUrl = target.href;
     document.documentElement.dataset.n3xnPinId = pinId;
@@ -93,6 +122,6 @@
   });
 })();
 </script>
-<script src="/js/proxy-page-shell-controller.js?v=dexx-popout-controls-27" data-n3xn-proxy-shell-controller="1"></script>
+<script src="/js/proxy-page-shell-controller.js?v=dexx-popout-controls-28" data-n3xn-proxy-shell-controller="1"></script>
 </body>
 </html>
