@@ -8,7 +8,7 @@ const CDN_CACHE = "n3xn-cdn-v2";
 const LOCAL_VENDOR_CACHE = "n3xn-local-vendor-v5";
 const MONACO_CDN_CACHE = "n3xn-monaco-cdn-v5";
 const ERUDA_PREFIX = "/eruda/";
-const ERUDA_BUNDLE_URL = "https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js";
+
 const ERUDA_PLUGIN_PREFIX = "/eruda-plugins/";
 const MONACO_LOCAL_PREFIX = "/monaco/";
 const MONACO_VERSION = "0.52.0";
@@ -1289,8 +1289,7 @@ async function erudaAssetProxy(req, url) {
   const hit = await cache.match(localUrl);
   if (hit) return hit;
   const candidates = [
-    async () => fetch(localUrl, { cache: "reload" }),
-    async () => fetch(ERUDA_BUNDLE_URL, { mode: "cors", credentials: "omit", cache: "force-cache", redirect: "follow" })
+    async () => fetch(localUrl, { cache: "reload" })
   ];
   let lastError = null;
   for (const load of candidates) {
