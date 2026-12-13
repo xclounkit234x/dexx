@@ -200,8 +200,8 @@
       applyIdentity(title, realIcon || icon.href);
       applyPinUserScript();
       icon.onerror = () => {
-        if (readIdentityOverrides().favicon || !currentTargetUrl || icon.href.includes("google.com/s2/favicons")) return;
-        try { const host = new URL(currentTargetUrl).hostname; icon.href = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; } catch (_) {}
+        if (readIdentityOverrides().favicon) return;
+        icon.href = "/dexx/icons/dexx-icon.svg";
       };
 
       if (observer) observer.disconnect();
