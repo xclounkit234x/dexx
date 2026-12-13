@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>n3xn (Beta): Dexx Proxy</title>
+  <base href="/">
+  <link rel="stylesheet" href="/dexx/app.css?v=dexx-browser-36">
+  <link rel="stylesheet" href="/dexx/browser-native.css?v=yuki-native-3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
+  <script src="../js/penguin-eruda.js" data-n3xn-runtime-devtools="1" data-n3xn-asset-base="/"></script>
+  <script src="../js/eruda-controls.js" data-n3xn-eruda-controls="1"></script>
+  <!-- Cloak the Dexx app shell itself. The nested /dexx/ document is deliberately not force-cloaked. -->
+  <script src="/js/proxy-page-shell.js?v=dexx-proxy-shell-4" data-n3xn-proxy-cloak="1" data-n3xn-proxy-url="/dexx/" data-n3xn-target-url="/dexx/"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/dexx/" aria-label="n3xn Dexx Proxy home"><span class="brand-mark">N</span><span>n3xn <b>DEXX PROXY</b></span></a>
+    <div class="top-actions">
+      <span id="engine-status" class="status"><i></i> Starting backend</span>
+      <button id="devtools" class="tool-button" title="Open n3xn Eruda">⌘ DevTools</button>
+      <button id="settings-open" class="tool-button" type="button" title="Open Dexx settings">⚙ Settings</button>
+      <a class="tool-button" href="../" title="Return to n3xn VFS">VFS ↗</a>
+    </div>
+  </header>
+  <main id="yuki-browser-root" aria-label="Yuki Browser interface"></main>
+  <nav class="toolbar" aria-label="Browser controls">
+    <div class="nav-buttons">
+      <button id="back" title="Back" disabled>←</button>
+      <button id="forward" title="Forward" disabled>→</button>
+      <button id="reload" title="Reload">↻</button>
+      <button id="home" title="Home">⌂</button>
+    </div>
+    <div class="site-settings-wrap">
+      <button id="site-settings-toggle" class="tool-button site-settings-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="site-settings-menu">⚙ Site Settings…</button>
+      <section id="site-settings-menu" class="site-settings-menu" aria-label="Settings for this window" hidden>
+        <div class="site-settings-head"><strong id="site-settings-title">Window Settings</strong><span>THIS WINDOW ONLY</span></div>
+      </section>
+    </div>
+    <form id="address-form" class="address-form">
+      <span class="scheme">⌕</span>
+      <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter URL · vfs:///path/to/file.html">
+      <button type="submit">Go</button>
+    </form>
+    <button id="bookmark" class="tool-button bookmark-action" type="button" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false">☆</button>
+    <button id="bookmark-manager-open" class="tool-button" type="button" title="Manage bookmarks">▤ Bookmarks</button>
+    <button id="cloaked-popout-tab" class="tool-button" type="button" title="Open current page in a Cloaked window">◈ Cloaked</button>
+    <button id="new-tab" class="new-tab" title="New tab">＋</button>
+  </nav>
+  <div class="tab-strip" id="tabs" role="tablist" aria-label="Browser tabs"></div>
+  <div class="bookmark-strip" id="bookmarks" hidden aria-label="Bookmarks"></div>
+  <main id="viewport" class="viewport">
+    <section class="welcome" id="welcome" aria-label="Dexx New Tab">
+      <div class="newtab-content">
+        <div class="hero-mark" aria-label="n3xn">n3xn<span>://</span></div>
+        <p class="eyebrow">N3XN · DEXX PROXY ENGINE</p>
+        <h1>Your web, your workspace.</h1>
+        <form id="newtab-search-form" class="newtab-search-form" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="newtab-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search the web or enter a URL">
+          <button type="submit">Search</button>
+        </form>
+        <section class="quick-pins-panel" aria-label="Quick pins">
+          <div class="quick-pins-heading"><strong>Quick pins</strong><span>Open in Cloaked windows</span></div>
+          <div id="quick-pins" class="quick-pins"></div>
+        </section>
+        <p class="sub newtab-description">Dexx is n3xn's beta browser engine, powered by Scramjet. Browse the web, open local VFS projects, and launch your pinned sites in dedicated Cloaked windows.</p>
+        <div class="quick-links">
+          <button data-url="https://example.com">Example</button>
+          <button data-url="https://github.com">GitHub</button>
+          <button data-url="vfs:///">VFS root</button>
+        </div>
+        <p class="beta-note">VERY BETA · Some sites, downloads, sign-ins, and media may fail.</p>
+      </div>
+    </section>
+  <aside id="dexx-window-hud" class="dexx-window-hud" hidden aria-live="polite"></aside>
+  </main>
+  <button id="dexx-floating-button" class="dexx-floating-button" type="button" aria-label="Open window settings" title="Window settings · drag to reposition">⚙</button>
+  <footer class="statusbar"><span id="status-text">Preparing Dexx Proxy…</span><button id="active-wisp" class="tool-button" type="button" title="Open Dexx settings">Wisp: —</button></footer>
+  <dialog id="settings" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-panel settings-full">
+      <div class="dialog-head">
+        <div><p class="settings-kicker">N3XN · DEXX BROWSER</p><h1 id="settings-title">Browser settings</h1></div>
+        <button id="settings-close" type="button" aria-label="Close settings" title="Close settings">×</button>
+      </div>
+      <section class="settings-card">
+        <h2>Language &amp; region defaults</h2>
+        <p>Dexx requests English content first when supported. These defaults apply to new sites; per-site language and region overrides are saved from the Site Settings menu for each hostname. No translation service or page rewriting is used.</p>
+        <label for="global-page-language">Default page language</label>
+        <select id="global-page-language">
+          <option value="en-US">English (United States)</option><option value="en-GB">English (United Kingdom)</option><option value="en-CA">English (Canada)</option>
+          <option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option><option value="pt-BR">Portuguese</option>
+          <option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option><option value="zh-CN">Chinese (Simplified)</option><option value="zh-TW">Chinese (Traditional)</option><option value="auto">Use browser default</option>
+        </select>
+        <label for="global-page-region">Default region</label>
+        <select id="global-page-region"><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>NZ</option><option>IE</option><option>IN</option><option>MX</option><option>BR</option><option>FR</option><option>DE</option><option>ES</option><option>JP</option><option>KR</option><option>TW</option><option>CN</option><option>NL</option><option>SE</option><option>NO</option><option>SG</option></select>
+        <label class="checkline"><input id="global-english-first" type="checkbox" checked> Prefer English pages and send English first in language requests</label>
+        <div class="settings-actions"><button id="global-window-defaults-save" class="primary" type="button">Save language defaults</button></div>
+        <div class="settings-status">Language and region are sent as Accept-Language negotiation hints. A site can ignore them; region does not spoof your IP address or geolocation.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Transport &amp; routing</h2>
+        <p>Choose the Wisp transport used by Dexx. Settings are stored locally in this browser profile.</p>
+        <label for="wisp-select">Wisp transport</label>
+        <select id="wisp-select"></select>
+        <input id="wisp-custom" type="url" placeholder="wss://your-wisp.example/" hidden>
+        <div class="settings-actions"><button id="apply-wisp" class="primary" type="button">Test and apply transport</button><button id="security-shuffle-toggle" type="button" aria-pressed="true">Toggle URL shuffling</button></div>
+        <label for="route-mode">Generated proxy URL format</label>
+        <select id="route-mode">
+          <option value="shuffle">1 · Shuffled full-URL format (default)</option>
+          <option value="percent">2 · Percent-encoded full URL (~n0)</option>
+          <option value="scramjet">3 · Scramjet-compatible percent encoding</option>
+          <option value="base64">4 · Base64URL with padding</option>
+          <option value="base64url">5 · Base64URL compact wrapper</option>
+          <option value="hex">6 · Hex-encoded full URL</option>
+          <option value="uri">7 · URI wrapper (~u0)</option>
+        </select>
+        <label for="route-prefix">Generated route prefix</label>
+        <select id="route-prefix">
+          <option value="/dexx/">/dexx/</option><option value="/Dexx/">/Dexx/</option>
+          <option value="/scramjet/">/scramjet/</option><option value="/Scramjet/">/Scramjet/</option>
+        </select>
+        <p>URL shuffling is reversible route obfuscation, not encryption. It does not improve browser security.</p>
+        <div class="settings-actions"><button id="monaco-warm-all" type="button">Cache all Monaco assets offline</button></div>
+        <p id="monaco-warm-status">Full Monaco package cache is on demand.</p>
+        <div id="transport-status" class="settings-status" role="status">Loading Dexx transport settings…</div>
+      </section>
+      <section class="settings-card">
+        <h2>Cloaked window preferences</h2>
+        <label for="popout-width">Window width</label><input id="popout-width" type="number" min="480" max="2400" value="1100">
+        <label for="popout-height">Window height</label><input id="popout-height" type="number" min="360" max="1600" value="800">
+        <label class="checkline"><input id="popout-resizable" type="checkbox" checked> Resizable window</label>
+        <div class="settings-actions"><button id="popout-save" class="primary" type="button">Save Cloaked window preferences</button></div>
+        <div id="popout-status" class="settings-status" role="status">Cloaked windows use the same routing, UserScript, and frame settings.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Proxy frame policy</h2>
+        <p>These settings apply to the outer iframe that hosts each proxied tab. Sandbox restrictions can break sites; leave sandbox off unless you know which capabilities are required.</p>
+        <label class="checkline"><input id="frame-sandbox-enabled" type="checkbox"> Enable iframe sandbox</label>
+        <label for="frame-sandbox">Sandbox tokens</label>
+        <input id="frame-sandbox" type="text" value="allow-scripts allow-same-origin allow-forms allow-popups">
+        <label for="frame-allow">Iframe allow policy</label>
+        <input id="frame-allow" type="text" value="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad">
+        <label class="checkline"><input id="frame-fullscreen" type="checkbox" checked> Allow fullscreen</label>
+        <div class="settings-actions"><button id="frame-policy-save" class="primary" type="button">Save frame policy</button></div>
+        <div id="frame-policy-status" class="settings-status" role="status">Frame policy applies to newly created tabs.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Per-target request and JavaScript policies</h2>
+        <p>Patterns use * wildcards and match the decoded destination URL. Headers use one rule per line: <code>URL pattern | Header-Name: value</code>.</p>
+        <label class="checkline"><input id="inner-frame-sandbox-enabled" type="checkbox"> Sandbox iframes created inside proxied pages</label>
+        <label for="inner-frame-sandbox">Inner iframe sandbox tokens</label><input id="inner-frame-sandbox" type="text" value="allow-scripts allow-same-origin allow-forms">
+        <label for="inner-frame-allow">Inner iframe allow policy</label><input id="inner-frame-allow" type="text" value="fullscreen; autoplay">
+        <label class="checkline"><input id="inner-frame-fullscreen" type="checkbox" checked> Allow fullscreen in inner iframes</label>
+        <label for="disable-js-patterns">Disable JavaScript for matching targets</label>
+        <textarea id="disable-js-patterns" class="small-code" rows="3" placeholder="https://example.com/locked-page*"></textarea>
+        <label for="vfs-route-rules">Route matching requests to VFS files (URL pattern | /VFS/path)</label>
+        <textarea id="vfs-route-rules" class="small-code" rows="3" placeholder="https://example.com/config.json | /apps/my-app/config.json"></textarea>
+        <label for="proxy-custom-headers">Custom request headers</label>
+        <textarea id="proxy-custom-headers" class="small-code" rows="4" placeholder="https://example.com/* | X-Requested-With: Dexx"></textarea>
+        <div class="settings-actions"><button id="target-policy-save" class="primary" type="button">Save target policies</button></div>
+        <div id="target-policy-status" class="settings-status" role="status">No target-specific policies loaded.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Network AdBlock</h2>
+        <p>Blocks known advertising and tracking hosts, plus optional custom domains, for requests routed through Dexx. This is a service-worker/proxy filter, not a guarantee against first-party or inline ads.</p>
+        <label class="checkline"><input id="adblock-enabled" type="checkbox"> Enable proxy-level AdBlock</label>
+        <label class="checkline"><input id="adblock-forms-enabled" type="checkbox"> Remove forms and block proxied form submissions</label>
+        <label for="adblock-domains">Additional blocked domains (one hostname per line)</label>
+        <textarea id="adblock-domains" class="small-code" rows="4" placeholder="ads.example.com"></textarea>
+        <div class="settings-actions"><button id="adblock-save" class="primary" type="button">Save AdBlock rules</button></div>
+        <div id="adblock-status" class="settings-status" role="status">AdBlock is disabled.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Service worker network inspector</h2>
+        <p>Live requests observed by the root service worker. Dexx proxy entries include response status, headers, duration, target URL, frame destination, request mode, credentials, and request headers. Other SW-dispatched requests are marked as observed when response handling belongs to another subsystem.</p>
+        <label class="checkline"><input id="network-log-enabled" type="checkbox"> Stream service-worker requests</label>
+        <div class="settings-actions"><button id="network-log-clear" type="button">Clear log</button><button id="network-log-export" type="button">Export JSON</button></div>
+        <label for="network-log-filter">Filter URL, method, phase, or status</label>
+        <input id="network-log-filter" type="search" placeholder="Filter requests…">
+        <div id="network-log-status" class="settings-status" role="status">Network inspector is paused.</div>
+        <div id="network-log-list" class="network-log-list" aria-live="polite"></div>
+      </section>
+      <section class="settings-card">
+        <h2>Service worker updates</h2>
+        <p>Check the root n3xn service-worker registration. If an update is found, the button waits for it to install, activates it, and reloads the Dexx browser.</p>
+        <div class="settings-actions"><button id="check-updates" class="primary" type="button">Check for updates</button></div>
+        <div id="update-status" class="settings-status" role="status">Checking service-worker registration…</div>
+      </section>
+      <section class="settings-card">
+        <h2>UserScript</h2>
+        <p>One persistent JavaScript UserScript. When enabled, it runs in the page context on HTML documents loaded through Dexx, including nested frames. It is injected at document start when the response allows script execution.</p>
+        <label class="checkline"><input id="userscript-enabled" type="checkbox"> Enable UserScript on proxied pages</label>
+        <label for="userscript-runat">Execution phase</label><select id="userscript-runat"><option value="document-start">Document start</option><option value="document-end">Document end</option><option value="document-idle">Document idle</option></select>
+        <label for="userscript-frames">Run UserScript in</label>
+        <select id="userscript-frames"><option value="both">Top-level pages and iframes</option><option value="top">Top-level pages only</option><option value="iframes">Iframes only</option></select>
+        <label for="userscript-matches">URL include patterns (one per line; * wildcard)</label>
+        <textarea id="userscript-matches" class="small-code" rows="3" placeholder="*"></textarea>
+        <label for="userscript-excludes">URL exclude patterns (one per line; * wildcard)</label>
+        <textarea id="userscript-excludes" class="small-code" rows="2" placeholder="https://example.com/private*"></textarea>
+        <label for="userscript-code">JavaScript</label>
+        <textarea id="userscript-code" spellcheck="false" autocomplete="off" placeholder="// Runs on each HTML page loaded through Dexx.&#10;console.log('[Dexx UserScript]', location.href);"></textarea>
+        <div class="settings-actions"><button id="userscript-save" class="primary" type="button">Save UserScript</button><button id="userscript-clear" type="button">Clear script</button></div>
+        <div id="userscript-status" class="settings-status" role="status">Loading saved script…</div>
+        <p class="warning">UserScripts execute with the page's privileges and can read or modify that page. Only enable code you trust. A site's Content Security Policy may block inline UserScripts.</p>
+      </section>
+      <section class="settings-card">
+        <h2>Window &amp; device settings</h2>
+        <p>Open the complete Global / This Window control panel for device profiles, page identity, display, privacy, graphics, diagnostics, and keyboard shortcuts.</p>
+        <div class="settings-actions"><button id="open-window-settings" type="button">Open window settings</button></div>
+      </section>
+      <section class="settings-card">
+        <h2>Cookies &amp; site data</h2>
+        <p>Manage the cookie jar used by the Dexx proxy engine. Browser-managed cookies belonging to unrelated top-level sites are not exposed to page JavaScript.</p>
+        <div class="settings-actions"><button id="dexx-cookie-refresh" type="button">Refresh proxy cookies</button><button id="dexx-cookie-clear" type="button">Clear proxy cookies</button></div>
+        <div id="dexx-cookie-status" class="settings-status" role="status">Proxy cookie store not inspected yet.</div>
+        <div id="dexx-cookie-list" class="library-list"></div>
+      </section>
+      <section class="settings-card">
+        <h2>Storage &amp; cache</h2>
+        <p>Inspect browser storage estimates and clear Dexx-owned cache entries. Clearing proxy cookies or cached assets may sign you out of proxied sites or make their next load slower.</p>
+        <div class="settings-actions"><button id="dexx-storage-refresh" type="button">Refresh storage estimate</button><button id="dexx-cache-clear" type="button">Clear Dexx caches</button></div>
+        <div id="dexx-storage-status" class="settings-status" role="status">Storage estimate not loaded.</div>
+      </section>
+      <section class="settings-card">
+        <h2>Dexx portable files</h2>
+        <p>Export or import bookmarks, quick pins, browser preferences, UserScripts, and the Dexx proxy cookie jar in a custom-alphabet <code>.dexX</code> file. This is format obfuscation and integrity checking, not encryption; do not treat it as a secure container for passwords or session cookies.</p>
+        <div class="settings-actions"><button id="dexx-file-export" class="primary" type="button">Export .dexX</button><button id="dexx-file-import" type="button">Import .dexX</button></div>
+        <input id="dexx-file-input" type="file" accept=".dexX,.dexx,application/x-dexx" hidden>
+        <div id="dexx-file-status" class="settings-status" role="status">UserScripts and supported Dexx settings can travel with this file.</div>
+      </section>
+      <p class="settings-footnote">Settings are rendered inside Dexx; no standalone settings document is loaded.</p>
+    </div>
+  </dialog>
+  <dialog id="bookmark-manager-dialog" class="settings-dialog" aria-labelledby="bookmark-manager-title">
+    <div class="settings-panel settings-full">
+      <div class="dialog-head"><div><p class="settings-kicker">DEXX LIBRARY</p><h1 id="bookmark-manager-title">Bookmarks</h1></div><button id="bookmark-manager-close" type="button" aria-label="Close bookmarks">×</button></div>
+      <div id="bookmark-manager-list" class="library-list"></div>
+      <form id="bookmark-editor" class="library-editor">
+        <h2>Edit bookmark</h2>
+        <label for="bookmark-title">Title</label><input id="bookmark-title" type="text" maxlength="180">
+        <label for="bookmark-url">URL</label><input id="bookmark-url" type="text" required>
+        <label for="bookmark-description">Description</label><input id="bookmark-description" type="text" maxlength="500">
+        <label for="bookmark-folder">Folder</label><input id="bookmark-folder" type="text" value="Bookmarks bar">
+        <label for="bookmark-favicon">Favicon URL</label><input id="bookmark-favicon" type="text">
+        <div class="settings-actions"><button id="bookmark-manager-add-current" type="button">Use current page</button><button class="primary" type="submit">Save bookmark</button></div>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="pin-editor-dialog" class="settings-dialog" aria-labelledby="pin-editor-title">
+    <form id="pin-editor-form" class="settings-panel settings-full">
+      <div class="dialog-head"><div><p class="settings-kicker">DEXX NEW TAB</p><h1 id="pin-editor-title">Quick pin</h1></div><button id="pin-editor-cancel" type="button" aria-label="Close pin editor">×</button></div>
+      <label for="pin-preset">Start from a cloak preset</label><select id="pin-preset"><option value="">Choose a preset…</option></select>
+      <label for="pin-title">Pin title</label><input id="pin-title" type="text" maxlength="100" required>
+      <label for="pin-url">URL (HTTP(S), VFS, or data:)</label><textarea id="pin-url" rows="2" required></textarea>
+      <label for="pin-description">Description</label><input id="pin-description" type="text" maxlength="300">
+      <label for="pin-favicon">Custom favicon URL (overrides page favicon)</label><input id="pin-favicon" type="text">
+      <label class="checkline"><input id="pin-userscript-enabled" type="checkbox"> Run this pin's UserScript in the Cloaked window</label>
+      <label for="pin-userscript">Pin UserScript</label><textarea id="pin-userscript" class="small-code" rows="8" spellcheck="false" placeholder="// Runs in this pin's proxied document"></textarea>
+      <p class="warning">Pin scripts run with the proxied page's privileges. Only use scripts you trust. Data URLs with opaque/non-HTML content cannot accept page scripts.</p>
+      <div class="settings-actions"><button id="pin-editor-delete" type="button" hidden>Delete pin</button><button class="primary" type="submit">Save pin</button></div>
+    </form>
+  </dialog>
+  <script type="module">
+    // Dexx's own browser shell is a normal same-origin application.
+    // Scramjet is initialized by api.js and used only by tab frames created in app.js.
+    import "/dexx/api.js";
+    import("/dexx/app.js?v=dexx-browser-54").catch(error => {
+      console.error("[Dexx Proxy] Browser UI startup failed:", error);
+      const status = document.getElementById("status-text");
+      if (status) status.textContent = "Browser UI failed: " + (error.message || error);
+    });
+  </script>
+</body>
+</html>
