@@ -171,7 +171,7 @@ function renderTabs() {
     if (faviconUrl) {
       const favicon = document.createElement("img");
       favicon.className = "tab-favicon"; favicon.alt = ""; favicon.loading = "lazy"; favicon.src = faviconUrl;
-      favicon.onerror = () => { if (!favicon.dataset.cdnFallback) { try { const target=new URL(tab.realUrl||tab.url); favicon.dataset.cdnFallback="1"; favicon.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(target.hostname)+"&sz=32"; return; } catch (_) {} } favicon.replaceWith(makeTabPlaceholder()); };
+      favicon.onerror = () => { if (!favicon.dataset.cdnFallback) { try { const target=new URL(tab.realUrl||tab.url); favicon.dataset.cdnFallback="1"; favicon.src="/dexx/icons/dexx-icon.svg"; return; } catch (_) {} } favicon.replaceWith(makeTabPlaceholder()); };
       el.append(favicon);
     } else el.append(makeTabPlaceholder());
     const label = document.createElement("span");
